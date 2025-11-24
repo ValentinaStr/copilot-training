@@ -110,7 +110,6 @@ Detailed documentation in `/docs`:
 - [Task Requirements](docs/Task.txt) - Original project requirements
 - [External Integrations](docs/EXTERNAL_INTEGRATIONS.md) - Provider APIs configuration
 - [Contributing Guide](docs/CONTRIBUTING.md) - Development guidelines
-- [Security Policy](docs/SECURITY.md) - Security best practices
 
 **AI Agent Artifacts** (in root):
 - [agent.md](agent.md) - AI work session log
