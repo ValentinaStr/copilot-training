@@ -18,6 +18,8 @@ release.properties
 .classpath
 .settings/
 .vscode/
+!.vscode/mcp-servers.json
+!.vscode/mcp-servers.md
 
 # OS / Misc
 .DS_Store
