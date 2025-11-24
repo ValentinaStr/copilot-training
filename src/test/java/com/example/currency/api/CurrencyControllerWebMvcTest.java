@@ -1,6 +1,7 @@
 package com.example.currency.api;
 
 import com.example.currency.domain.Currency;
+import com.example.currency.exception.CurrencyAlreadyExistsException;
 import com.example.currency.service.CurrencyService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -14,7 +15,6 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -60,7 +60,7 @@ class CurrencyControllerWebMvcTest {
         eur.setEnabled(true);
         eur.setCreatedAt(Instant.now());
 
-        when(currencyService.addCurrency("EUR")).thenReturn(Optional.of(eur));
+        when(currencyService.addCurrency("EUR")).thenReturn(eur);
 
         CurrencyCreateRequest request = new CurrencyCreateRequest("EUR");
 
@@ -139,7 +139,8 @@ class CurrencyControllerWebMvcTest {
     @Test
     @WithMockUser
     void shouldRejectDuplicateCurrency() throws Exception {
-        when(currencyService.addCurrency(anyString())).thenReturn(Optional.empty());
+        when(currencyService.addCurrency(anyString()))
+                .thenThrow(new CurrencyAlreadyExistsException("USD"));
 
         CurrencyCreateRequest request = new CurrencyCreateRequest("USD");
 
@@ -148,6 +149,7 @@ class CurrencyControllerWebMvcTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").value("Currency already exists"));
+                .andExpect(jsonPath("$.code").value("CURRENCY_ALREADY_EXISTS"))
+                .andExpect(jsonPath("$.message").value("Currency already exists: USD"));
     }
 }

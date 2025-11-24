@@ -1,6 +1,7 @@
 package com.example.currency.provider;
 
 import com.example.currency.domain.ExchangeRate;
+import com.example.currency.exception.RateNotFoundException;
 import com.example.currency.repository.ExchangeRateRepository;
 import com.example.currency.repository.CurrencyRepository;
 import com.example.currency.cache.RatesCacheService;
@@ -61,6 +62,10 @@ public class ProviderAggregationService {
     }
 
     public ExchangeRate getLatest(String base, String target) {
-        return cacheService.get(base, target);
+        ExchangeRate rate = cacheService.get(base, target);
+        if (rate == null) {
+            throw new RateNotFoundException(base, target);
+        }
+        return rate;
     }
 }

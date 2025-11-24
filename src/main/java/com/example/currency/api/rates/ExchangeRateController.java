@@ -34,13 +34,10 @@ public class ExchangeRateController {
             @ApiResponse(responseCode = "200", description = "Conversion successful"),
             @ApiResponse(responseCode = "404", description = "Rate not found", content = @Content)
         })
-    public ResponseEntity<?> convert(@RequestParam @Parameter(description = "Amount in base currency") BigDecimal amount,
+    public ResponseEntity<ConversionResponse> convert(@RequestParam @Parameter(description = "Amount in base currency") BigDecimal amount,
                                      @RequestParam @Parameter(description = "Base currency code") String from,
                                      @RequestParam @Parameter(description = "Target currency code") String to) {
         ExchangeRate rate = aggregationService.getLatest(from, to);
-        if (rate == null) {
-            return ResponseEntity.notFound().build();
-        }
         BigDecimal converted = amount.multiply(rate.getRate());
         return ResponseEntity.ok(new ConversionResponse(from, to, amount, rate.getRate(), converted));
     }

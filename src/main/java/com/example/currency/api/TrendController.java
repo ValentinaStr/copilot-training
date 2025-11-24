@@ -21,7 +21,8 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import com.example.currency.api.dto.TrendResponse;
-import com.example.currency.exception.ErrorResponse;
+import com.example.currency.exception.InvalidPeriodException;
+import com.example.currency.exception.InsufficientDataException;
 import org.springframework.beans.factory.annotation.Value;
 
 @RestController
@@ -44,13 +45,14 @@ public class TrendController {
         description = "Computes percentage change for a currency pair over supplied period (e.g. 12H, 10D).",
         responses = {
             @ApiResponse(responseCode = "200", description = "Trend calculated"),
+            @ApiResponse(responseCode = "400", description = "Invalid period", content = @Content),
             @ApiResponse(responseCode = "404", description = "Insufficient data", content = @Content)
         })
-    public ResponseEntity<?> trend(@RequestParam @Parameter(description = "Base currency code") String from,
+    public ResponseEntity<TrendResponse> trend(@RequestParam @Parameter(description = "Base currency code") String from,
                                    @RequestParam @Parameter(description = "Target currency code") String to,
                                    @RequestParam @Parameter(description = "Window period code") String period) {
         if (!allowedPeriods.contains(period)) {
-            return ResponseEntity.badRequest().body(new ErrorResponse("INVALID_PERIOD", "Allowed: " + String.join(",", allowedPeriods)));
+            throw new InvalidPeriodException(String.join(",", allowedPeriods));
         }
         Duration window = PeriodParser.parse(period);
         Instant end = Instant.now();
@@ -58,12 +60,12 @@ public class TrendController {
         List<ExchangeRate> series = exchangeRateRepository
                 .findByBaseCurrencyAndTargetCurrencyAndCollectedAtBetweenOrderByCollectedAtAsc(from, to, start, end);
         if (series.isEmpty()) {
-            return ResponseEntity.notFound().build();
+            throw new InsufficientDataException(from, to, period);
         }
         ExchangeRate first = series.get(0);
         ExchangeRate last = series.get(series.size() - 1);
         if (first.getRate() == null || last.getRate() == null) {
-            return ResponseEntity.notFound().build();
+            throw new InsufficientDataException(from, to, period);
         }
         BigDecimal change = last.getRate().subtract(first.getRate());
         BigDecimal pct = BigDecimal.ZERO;

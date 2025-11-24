@@ -17,15 +17,13 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("Currency Exchange API")
-                        .version("1.0")
+                        .version("0.1.0-SNAPSHOT")
                         .description("API for currency exchange rates and trends"))
                 .components(new Components()
                         .addSecuritySchemes(securitySchemeName,
                                 new SecurityScheme()
                                         .type(SecurityScheme.Type.HTTP)
-                                        .scheme("basic")
-                                        .in(SecurityScheme.In.HEADER)
-                                        .name("Authorization")))
+                                        .scheme("basic")))
                 .addSecurityItem(new SecurityRequirement().addList(securitySchemeName));
     }
 }

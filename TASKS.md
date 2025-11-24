@@ -54,18 +54,17 @@
 - [x] Unit tests with JUnit 5
 - [x] Integration tests with Spring Boot Test
 - [x] TestContainers for PostgreSQL integration tests
-- [x] WireMock tests (14 tests):
-  - ExternalProviderWireMockTest (7 tests)
-  - ExchangerateHostProviderWireMockTest (5 tests)
-  - MockAlphaProviderWireMockTest (2 tests)
-- [x] @WebMvcTest validation tests (8 tests)
-- [x] Security integration tests (18 tests in RoleBasedSecurityTest)
-- [x] Test coverage: 51 tests total, 47 passing
+- [x] WireMock tests for external providers
+- [x] @WebMvcTest validation tests
+- [x] Security integration tests
+- [x] RatesCacheService comprehensive tests (freshness, two-level cache, Redis failures)
+- [x] Jacoco coverage ≥80% enforced at build time
 
 ### 8. Exception Handling ✅
 - [x] @RestControllerAdvice (GlobalExceptionHandler)
-- [x] Custom exceptions (CurrencyNotFoundException, ExternalProviderException)
-- [x] Error JSON responses with proper HTTP status codes
+- [x] Custom exceptions (RateNotFoundException, CurrencyAlreadyExistsException, InvalidPeriodException, InsufficientDataException)
+- [x] JSON error responses with proper HTTP status codes (400, 404, 409, 500)
+- [x] Controllers refactored to throw exceptions instead of returning ResponseEntity<?>
 - [x] Exception handling tests
 
 ### 9. Validation ✅
@@ -134,8 +133,7 @@ mvn verify  # All checks including tests
 ```
 
 ## Quality Metrics
-- **Tests**: 51 total, 47 passing (94%)
-- **Checkstyle**: 0 violations ✅
-- **PMD**: BUILD SUCCESS ✅
-- **PIT Mutation**: 88% coverage ✅
-- **WireMock Tests**: 14 tests validating external API calls ✅
+- **Jacoco Coverage**: ≥80% enforced
+- **PIT Mutation**: ≥70% threshold
+- **Checkstyle**: 0 violations enforced
+- **PMD**: Static analysis enforced

@@ -2,6 +2,7 @@ package com.example.currency.api.rates;
 
 import com.example.currency.domain.Currency;
 import com.example.currency.domain.ExchangeRate;
+import com.example.currency.exception.RateNotFoundException;
 import com.example.currency.provider.ProviderAggregationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,14 +58,17 @@ class ExchangeRateControllerTest {
     @WithMockUser
     void shouldReturnNotFoundWhenRateNotAvailable() throws Exception {
         // Given
-        when(aggregationService.getLatest(eq("USD"), eq("XYZ"))).thenReturn(null);
+        when(aggregationService.getLatest(eq("USD"), eq("XYZ")))
+                .thenThrow(new RateNotFoundException("USD", "XYZ"));
 
         // When & Then
         mockMvc.perform(get("/api/v1/currencies/exchange-rates")
                 .param("amount", "100")
                 .param("from", "USD")
                 .param("to", "XYZ"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("RATE_NOT_FOUND"))
+                .andExpect(jsonPath("$.message").value("Exchange rate not found for USD -> XYZ"));
     }
 
     @Test

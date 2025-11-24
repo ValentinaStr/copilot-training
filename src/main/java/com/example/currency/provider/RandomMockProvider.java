@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +36,7 @@ public class RandomMockProvider implements RateProvider {
             rate.setBaseCurrency(base);
             rate.setTargetCurrency(target);
             rate.setProvider(getName());
-            rate.setRate(BigDecimal.valueOf(0.5 + (1.5 - 0.5) * random.nextDouble()).setScale(6, BigDecimal.ROUND_HALF_UP));
+            rate.setRate(BigDecimal.valueOf(0.5 + (1.5 - 0.5) * random.nextDouble()).setScale(6, RoundingMode.HALF_UP));
             Instant now = Instant.now();
             rate.setCollectedAt(now);
             rate.setIngestedAt(now);

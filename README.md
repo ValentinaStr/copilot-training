@@ -14,8 +14,8 @@ Spring Boot service (Java 21) providing up-to-date currency exchange rates from 
 - ✅ Role-based access control (USER, PREMIUM_USER, ADMIN)
 - ✅ Bean validation + global exception handling (@RestControllerAdvice)
 - ✅ Swagger/OpenAPI 3 documentation with Basic Auth
-- ✅ Quality gates: Checkstyle (0 violations), PMD (BUILD SUCCESS), Jacoco (84%), PIT (88%)
-- ✅ Comprehensive testing: 157 tests (Unit, Integration, WireMock, TestContainers)
+- ✅ Quality gates: Checkstyle, PMD, Jacoco (≥80%), PIT mutation testing
+- ✅ Comprehensive testing: Unit, Integration, WireMock, TestContainers
 
 ## Tech Stack
 - **Language**: Java 21 (Records, Pattern Matching)
@@ -116,12 +116,11 @@ Detailed documentation in `/docs`:
 - [TASKS.md](TASKS.md) - Detailed implementation breakdown
 
 ## Quality Metrics
-- **Tests**: 157 tests (unit, integration, WireMock)
-- **Jacoco Coverage**: 84% (instruction coverage)
-- **PIT Mutation Score**: 88% (mutation coverage)
-- **Checkstyle**: 0 violations ✅
-- **PMD**: BUILD SUCCESS ✅
-- **WireMock**: 10 tests validating external API calls ✅
+- **Jacoco Coverage**: ≥80% (enforced at build time)
+- **PIT Mutation**: ≥70% threshold
+- **Checkstyle**: 0 violations enforced
+- **PMD**: Static analysis enforced
+- **Tests**: Unit, Integration, WireMock, TestContainers
 
 ## Quality Gates
 

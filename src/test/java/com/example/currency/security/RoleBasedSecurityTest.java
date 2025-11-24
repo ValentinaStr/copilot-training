@@ -162,12 +162,12 @@ class RoleBasedSecurityTest {
     @Test
     @WithMockUser(username = "admin", roles = {"ADMIN"})
     void adminCanCreateCurrency() throws Exception {
-        // Security allows access, service returns 409 due to mock returning empty
+        // Admin successfully creates currency (201 Created)
         mockMvc.perform(post("/api/v1/currencies")
                         .with(csrf())
                         .contentType("application/json")
                         .content("{\"code\":\"EUR\"}"))
-                .andExpect(status().is4xxClientError());
+                .andExpect(status().isCreated());
     }
 
     @Test

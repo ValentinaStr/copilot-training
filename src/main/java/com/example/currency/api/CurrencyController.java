@@ -14,7 +14,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/currencies")
@@ -45,15 +44,9 @@ public class CurrencyController {
             @ApiResponse(responseCode = "400", description = "Validation error", content = @Content),
             @ApiResponse(responseCode = "409", description = "Currency already exists", content = @Content)
         })
-    public ResponseEntity<?> create(@Valid @RequestBody
+    public ResponseEntity<Currency> create(@Valid @RequestBody
             @Parameter(description = "Currency create request body") CurrencyCreateRequest request) {
-        String code = request.code();
-        if (code == null || code.length() != 3 || !code.equals(code.toUpperCase())) {
-            return ResponseEntity.badRequest().body(Map.of("error","Currency code must be 3 uppercase letters"));
-        }
-        return currencyService.addCurrency(code)
-                .<ResponseEntity<?>>map(c -> ResponseEntity.status(HttpStatus.CREATED).body(c))
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.CONFLICT)
-                        .body(Map.of("error","Currency already exists")));
+        Currency currency = currencyService.addCurrency(request.code());
+        return ResponseEntity.status(HttpStatus.CREATED).body(currency);
     }
 }

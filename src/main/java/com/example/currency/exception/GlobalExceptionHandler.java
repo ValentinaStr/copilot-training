@@ -23,6 +23,34 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
+    @ExceptionHandler(RateNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleRateNotFound(RateNotFoundException ex, WebRequest request) {
+        ErrorResponse body = new ErrorResponse("RATE_NOT_FOUND", ex.getMessage(), request.getDescription(false));
+        body.setTimestamp(Instant.now());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    @ExceptionHandler(CurrencyAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleCurrencyAlreadyExists(CurrencyAlreadyExistsException ex, WebRequest request) {
+        ErrorResponse body = new ErrorResponse("CURRENCY_ALREADY_EXISTS", ex.getMessage(), request.getDescription(false));
+        body.setTimestamp(Instant.now());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    @ExceptionHandler(InvalidPeriodException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidPeriod(InvalidPeriodException ex, WebRequest request) {
+        ErrorResponse body = new ErrorResponse("INVALID_PERIOD", ex.getMessage(), request.getDescription(false));
+        body.setTimestamp(Instant.now());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(InsufficientDataException.class)
+    public ResponseEntity<ErrorResponse> handleInsufficientData(InsufficientDataException ex, WebRequest request) {
+        ErrorResponse body = new ErrorResponse("INSUFFICIENT_DATA", ex.getMessage(), request.getDescription(false));
+        body.setTimestamp(Instant.now());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneric(Exception ex, WebRequest request) {
         ErrorResponse body = new ErrorResponse("INTERNAL_ERROR", ex.getMessage(), request.getDescription(false));

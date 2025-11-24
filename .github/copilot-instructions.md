@@ -45,7 +45,8 @@ Controllers (REST API) → Services (Business Logic) → Repositories (Data Acce
 - Use `@RestControllerAdvice` for global exception handling
 - Create custom exceptions extending `RuntimeException`
 - Return structured error JSON with HTTP status codes
-- Example: `CurrencyNotFoundException`, `ExternalProviderException`
+- Examples: `RateNotFoundException`, `CurrencyAlreadyExistsException`, `InvalidPeriodException`, `InsufficientDataException`
+- Controllers should throw exceptions, not return error responses directly
 
 ### Security
 - Configure Spring Security with role-based access control
