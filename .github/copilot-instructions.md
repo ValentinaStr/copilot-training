@@ -49,6 +49,9 @@ Controllers (REST API) → Services (Business Logic) → Repositories (Data Acce
 
 ### Security
 - Configure Spring Security with role-based access control
+- **NEVER commit secrets**: API keys, tokens, passwords must use environment variables
+- Use `${ENV_VAR_NAME}` in configuration files, never hardcode credentials
+- Add sensitive patterns to `.gitignore` immediately
 - Use `BCryptPasswordEncoder` for password encryption
 - Define endpoint permissions in `SecurityFilterChain`
 - Roles: `USER`, `PREMIUM_USER`, `ADMIN`
