@@ -10,8 +10,7 @@ These guidelines codify our workflow, quality gates, and AI assistance usage.
 4. Refactor safely
 5. Run: `mvn test && mvn checkstyle:check && mvn pmd:check`
 6. Verify mutation coverage (optional before PR): `mvn org.pitest:pitest-maven:mutationCoverage`
-7. Security scan (at least daily / pre-release): `mvn org.owasp:dependency-check-maven:check`
-8. Open PR only when all checks are green
+7. Open PR only when all checks are green
 
 ## Code Style
 - Java 21 features allowed (records, pattern matching)

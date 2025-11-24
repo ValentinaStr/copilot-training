@@ -262,9 +262,7 @@ mvn verify                  # Quick: tests + Checkstyle + PMD + Jacoco (no PIT)
 - Consider OpenTelemetry traces if service becomes distributed.
 
 ## Security Scanning
-- Run OWASP Dependency Check: `mvn org.owasp:dependency-check-maven:check` weekly and pre-release.
 - Integrate Dependabot/Snyk for continuous CVE monitoring.
-- Suppress only verified false positives (`dependency-check-suppressions.xml`).
 - Treat HIGH / CRITICAL CVEs as release blockers.
 
 ## Branching & Git Conventions

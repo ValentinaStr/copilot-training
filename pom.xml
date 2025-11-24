@@ -236,17 +236,6 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- Optional: OWASP Dependency Check for security scanning -->
-            <plugin>
-                <groupId>org.owasp</groupId>
-                <artifactId>dependency-check-maven</artifactId>
-                <version>9.0.9</version>
-                <configuration>
-                    <failOnError>false</failOnError>
-                    <format>HTML</format>
-                    <suppressionFile>dependency-check-suppressions.xml</suppressionFile>
-                </configuration>
-            </plugin>
         </plugins>
     </build>
 

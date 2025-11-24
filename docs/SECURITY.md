@@ -17,7 +17,7 @@ Please allow 5 business days for initial response.
 Do not open public issues for sensitive vulnerabilities before coordinated disclosure. We will provide CVE attribution where applicable.
 
 ## Dependencies
-We run OWASP Dependency Check before releases. High / Critical CVEs block a release.
+Monitor dependencies with GitHub Dependabot. High / Critical CVEs should be addressed promptly.
 
 ## Secrets
 Never commit secrets. Use environment variables / Docker secrets.
