@@ -106,13 +106,14 @@ checkstyle.xml        # Checkstyle configuration (140 char line length)
 
 ## Documentation
 
-Detailed documentation available in `/docs`:
+Detailed documentation in `/docs`:
 - [External Integrations](docs/EXTERNAL_INTEGRATIONS.md) - Provider APIs configuration
 - [Contributing Guide](docs/CONTRIBUTING.md) - Development guidelines
 - [Security Policy](docs/SECURITY.md) - Security best practices
-- [Code of Conduct](docs/CODE_OF_CONDUCT.md) - Community standards
-- [Changelog](docs/CHANGELOG.md) - Version history
-- [AI Assistance](docs/AI_ASSISTANCE.md) - GitHub Copilot setup
+
+**AI Agent Artifacts** (in root):
+- [agent.md](agent.md) - AI work session log
+- [TASKS.md](TASKS.md) - Detailed implementation breakdown
 
 ## Quality Metrics
 - **Tests**: 157 tests (unit, integration, WireMock)
