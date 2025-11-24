@@ -28,6 +28,7 @@ import org.springframework.beans.factory.annotation.Value;
 @RequestMapping("/api/v1/currencies/trends")
 @Tag(name = "Trends", description = "Calculate percentage change over a time window")
 public class TrendController {
+    private static final int PERCENTAGE_MULTIPLIER = 100;
 
     private final ExchangeRateRepository exchangeRateRepository;
     private final List<String> allowedPeriods;
@@ -68,7 +69,7 @@ public class TrendController {
         BigDecimal pct = BigDecimal.ZERO;
         if (first.getRate().compareTo(BigDecimal.ZERO) != 0) {
             pct = change.divide(first.getRate(), 8, RoundingMode.HALF_UP)
-                    .multiply(BigDecimal.valueOf(100))
+                    .multiply(BigDecimal.valueOf(PERCENTAGE_MULTIPLIER))
                     .setScale(4, RoundingMode.HALF_UP);
         }
         return ResponseEntity.ok(new TrendResponse(
