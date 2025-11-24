@@ -1,0 +1,36 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:currency;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false
+    driverClassName: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/master.xml
+
+rates:
+  trend:
+    allowed-periods: "12H,10D,3M,1Y"
+  schedule:
+    refresh-cron: "0 0 * * * *"
+  external:
+    exchangerate-host:
+      enabled: false
+      base-url: https://api.exchangerate.host
+    fixer-io:
+      enabled: false
+      base-url: https://api.fixer.io
+      api-key: test-key
+    mock-alpha:
+      enabled: false
+    mock-beta:
+      enabled: false
+
+logging:
+  level:
+    root: WARN
+    com.example.currency: INFO

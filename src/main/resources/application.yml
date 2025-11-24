@@ -1,0 +1,78 @@
+spring:
+  application:
+    name: currency-exchange-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/currency
+    username: currency
+    password: currency
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: false
+  liquibase:
+    change-log: classpath:db/changelog/master.xml
+  redis:
+    host: localhost
+    port: 6379
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO
+    com.example.currency: INFO
+
+rates:
+  schedule:
+    refresh-cron: "0 0 * * * *" # every hour
+  trend:
+    allowed-periods: "12H,10D,3M,1Y"
+  external:
+    exchangerate-host:
+      enabled: true
+      base-url: https://api.exchangerate.host
+    fixer-io:
+      enabled: false
+      base-url: https://api.fixer.io
+      api-key: ${FIXER_API_KEY:demo_key}
+    mock-alpha:
+      enabled: true
+      base-url: http://mock-provider-alpha:8081
+    mock-beta:
+      enabled: true
+      base-url: http://mock-provider-beta:8082
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+resilience4j:
+  retry:
+    instances:
+      exchangeRateProvider:
+        max-attempts: 3
+        wait-duration: 2s
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        retry-exceptions:
+          - org.springframework.web.reactive.function.client.WebClientRequestException
+          - org.springframework.web.reactive.function.client.WebClientResponseException
+          - java.util.concurrent.TimeoutException
+  circuitbreaker:
+    instances:
+      exchangeRateProvider:
+        failure-rate-threshold: 50
+        slow-call-rate-threshold: 50
+        slow-call-duration-threshold: 4s
+        permitted-number-of-calls-in-half-open-state: 3
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        wait-duration-in-open-state: 30s

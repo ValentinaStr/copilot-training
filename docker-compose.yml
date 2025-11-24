@@ -1,0 +1,47 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: currency
+      POSTGRES_USER: currency
+      POSTGRES_PASSWORD: currency
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+  mock-provider-alpha:
+    build: ./mock-providers/mock-provider-alpha
+    ports:
+      - "8081:8081"
+
+  mock-provider-beta:
+    build: ./mock-providers/mock-provider-beta
+    ports:
+      - "8082:8082"
+
+  app:
+    build: .
+    depends_on:
+      - postgres
+      - redis
+      - mock-provider-alpha
+      - mock-provider-beta
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/currency
+      SPRING_DATASOURCE_USERNAME: currency
+      SPRING_DATASOURCE_PASSWORD: currency
+      SPRING_REDIS_HOST: redis
+      RATES_TREND_ALLOWED-PERIODS: "12H,10D,3M,1Y"
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

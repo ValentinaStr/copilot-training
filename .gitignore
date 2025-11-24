@@ -1,0 +1,55 @@
+# Build output
+/target/
+**/target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+
+# Maven backup files
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# IDE
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.vscode/
+
+# OS / Misc
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Spring Boot local config override
+application-local.yml
+
+# Generated reports & coverage
+jacoco-report/
+pitest-report/
+jacoco.exec
+site/
+
+# Security scan reports
+dependency-check-report.*
+
+# WireMock dynamic artifacts
+wiremock/__files/
+wiremock/mappings/
+
+# Temp & swap
+*.tmp
+*.swp
+~*
+
+# Redis dump
+*.rdb
+
+# Node (future)
+node_modules/
