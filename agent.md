@@ -248,16 +248,6 @@ resilience4j:
         wait-duration: 2s
 ```
 
-**Production recommendation**: Add circuit breaker
-```yaml
-resilience4j:
-  circuitbreaker:
-    instances:
-      exchangeRateProvider:
-        failure-rate-threshold: 50
-        wait-duration-in-open-state: 60s
-```
-
 ### 4. Monitoring & Logging
 **Current**: Logback with JSON format, traceId in MDC
 **Add**: 

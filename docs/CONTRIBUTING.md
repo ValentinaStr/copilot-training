@@ -46,7 +46,7 @@ These guidelines codify our workflow, quality gates, and AI assistance usage.
 
 ## Caching & Resilience
 - Redis for cache (`@Cacheable` annotated service methods)
-- Resilience4j CircuitBreaker/Retry for providers
+- Resilience4j Retry for providers
 
 ## Commit Format
 `<type>: <imperative summary>`
@@ -70,7 +70,7 @@ Some auxiliary files and refactors were produced with the help of GitHub Copilot
 
 ## How to Add a Provider
 1. Implement a `*Provider` class using `WebClient`
-2. Add error handling + circuit breaker config
+2. Add error handling + retry config
 3. Add WireMock stubs for success + failure + timeout
 4. Add tests verifying aggregation fallback behavior
 5. Document in README and OpenAPI if new endpoints appear

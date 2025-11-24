@@ -40,7 +40,6 @@ rates:
 
 ### Features
 - ✅ Resilience4j retry pattern (3 attempts with exponential backoff)
-- ✅ Circuit breaker protection
 - ✅ 5-second timeout per request
 - ✅ Graceful error handling with fallback
 
@@ -108,7 +107,6 @@ services:
 
 ### Features
 - ✅ Resilience4j retry pattern (3 attempts with exponential backoff)
-- ✅ Circuit breaker protection
 - ✅ 5-second timeout per request
 - ✅ Batch request support (multiple currencies in one call)
 - ✅ Graceful error handling with fallback
@@ -171,22 +169,6 @@ resilience4j:
 ```
 
 **Retry Sequence:** 2s → 4s → 8s
-
-### Circuit Breaker
-```yaml
-resilience4j:
-  circuitbreaker:
-    instances:
-      exchangeRateProvider:
-        failure-rate-threshold: 50%
-        slow-call-duration-threshold: 4s
-        wait-duration-in-open-state: 30s
-```
-
-**States:**
-- **CLOSED:** Normal operation
-- **OPEN:** Circuit broken (30s cooldown)
-- **HALF_OPEN:** Testing recovery (3 test calls)
 
 ---
 
@@ -268,7 +250,6 @@ Error: `{"success": false, "error": {"code": 101, "type": "invalid_access_key"}}
 3. **Set realistic refresh schedule** (hourly = 24 requests/day per provider)
 4. **Enable all providers** for redundancy (if one fails, others continue)
 5. **Set proper timeouts** (5 seconds recommended)
-6. **Monitor circuit breaker state** via `/actuator/metrics`
 
 ---
 

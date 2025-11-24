@@ -18,7 +18,7 @@
 - [x] ExchangerateHostProvider (api.exchangerate.host integration - configurable)
 - [x] MockAlphaProvider (standalone mock service on port 8081)
 - [x] MockBetaProvider (standalone mock service on port 8082)
-- [x] WebClient configuration with Resilience4j circuit breaker and retry
+- [x] WebClient configuration with Resilience4j retry
 - [x] Scheduled rate fetching (every hour via cron: "0 0 * * * *")
 - [x] Provider aggregation service selecting best rates
 

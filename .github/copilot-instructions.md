@@ -58,8 +58,7 @@ Controllers (REST API) → Services (Business Logic) → Repositories (Data Acce
 
 ### External Integrations
 - Use `WebClient` (reactive) for HTTP calls
-- Apply **Resilience4j** circuit breaker for fault tolerance
-- Implement retry logic with exponential backoff
+- Apply **Resilience4j** retry with exponential backoff (configured in application.yml)
 - Handle timeouts gracefully
 
 ## Testing Strategy
@@ -90,6 +89,11 @@ Controllers (REST API) → Services (Business Logic) → Repositories (Data Acce
 
 ## Code Quality Tools
 
+### Static Analysis Priority
+1. **Primary**: Checkstyle + PMD (configured in project)
+2. **Secondary**: SonarQube/SonarLint (optional, if team decides)
+3. **Fallback**: IDE warnings and error detection
+
 ### Checkstyle
 - Configuration: `checkstyle.xml`
 - Run: `mvn checkstyle:check`
@@ -100,6 +104,19 @@ Controllers (REST API) → Services (Business Logic) → Repositories (Data Acce
 - Static code analysis for bugs and code smells
 - Run: `mvn pmd:check`
 - Expected: 29 processing errors for Java 21 Records (PMD limitation)
+
+### Common Bug Patterns to Avoid
+- **Resource leaks**: Always use try-with-resources for streams, files, sockets
+- **Equality checks**: Use `.equals()` or `Objects.equals()` for objects, not `==`
+- **Redundant casts**: Remove unnecessary casts, use proper generics
+- **Dead code**: Remove unused variables, methods, imports immediately
+
+### Common Code Smells to Fix
+- **Too many parameters**: Use builder pattern or value objects (5+ params)
+- **Long methods**: Extract helper methods, keep methods focused
+- **Cognitive complexity**: Reduce nested ifs, use Strategy/Polymorphism
+- **Magic numbers**: Extract to named constants (e.g., `MAX_RETRIES = 3`)
+- **Duplicated literals**: Use constants or enums for repeated strings/numbers
 
 ### PIT Mutation Testing
 - Measures test effectiveness by mutating code
@@ -268,6 +285,5 @@ mvn verify                  # Quick: tests + Checkstyle + PMD + Jacoco (no PIT)
 - Consider batching DB writes if refresh volume increases.
 
 ## Enhancements Roadmap (Optional)
-- Export Resilience4j circuit breaker metrics to Prometheus.
 - Add request rate limiting for public endpoints.
 - Implement ETag for currency list caching.
