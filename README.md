@@ -14,8 +14,8 @@ Spring Boot service (Java 21) providing up-to-date currency exchange rates from 
 - ✅ Role-based access control (USER, PREMIUM_USER, ADMIN)
 - ✅ Bean validation + global exception handling (@RestControllerAdvice)
 - ✅ Swagger/OpenAPI 3 documentation with Basic Auth
-- ✅ Quality gates: Checkstyle (0 violations), PMD (BUILD SUCCESS), Jacoco, PIT (88% mutation coverage)
-- ✅ Comprehensive testing: Unit, @WebMvcTest, Integration (TestContainers), WireMock (14 tests)
+- ✅ Quality gates: Checkstyle, PMD, Jacoco (≥80%), PIT mutation testing
+- ✅ Comprehensive testing: Unit, Integration, WireMock, TestContainers
 
 ## Tech Stack
 - **Language**: Java 21 (Records, Pattern Matching)
@@ -28,7 +28,7 @@ Spring Boot service (Java 21) providing up-to-date currency exchange rates from 
 - **Testing**: JUnit 5, Mockito, TestContainers, WireMock
 - **Quality**: Checkstyle, PMD, Jacoco, PIT
 - **API Docs**: springdoc-openapi 2.3.0
-- **Resilience**: Resilience4j (circuit breaker, retry)
+- **Resilience**: Resilience4j (retry)
 - **Containerization**: Docker, Docker Compose
 
 ## Quick Start
@@ -104,40 +104,32 @@ docker-compose.yml    # Multi-container orchestration
 checkstyle.xml        # Checkstyle configuration (140 char line length)
 ```
 
+## Documentation
+
+Detailed documentation in `/docs`:
+- [Task Requirements](docs/Task.txt) - Original project requirements
+- [External Integrations](docs/EXTERNAL_INTEGRATIONS.md) - Provider APIs configuration
+- [Contributing Guide](docs/CONTRIBUTING.md) - Development guidelines
+
+**AI Agent Artifacts** (in root):
+- [agent.md](agent.md) - AI work session log
+- [TASKS.md](TASKS.md) - Detailed implementation breakdown
+
 ## Quality Metrics
-- **Tests**: 51+ tests (unit, integration, WireMock)
-- **Jacoco Coverage**: 58% (instruction coverage)
-- **PIT Mutation Score**: 38% (improving)
-- **Checkstyle**: 0 violations ✅
-- **PMD**: BUILD SUCCESS ✅
-- **WireMock**: 14 tests validating external API calls ✅
+- **Jacoco Coverage**: ≥80% (enforced at build time)
+- **PIT Mutation**: ≥70% threshold
+- **Checkstyle**: 0 violations enforced
+- **PMD**: Static analysis enforced
+- **Tests**: Unit, Integration, WireMock, TestContainers
 
 ## Quality Gates
-Run all quality checks in one command:
 
 ```bash
-# Full quality gate: tests + Checkstyle + PMD + Jacoco + PIT
-mvn verify -Pquality-gates
-
-# Quick verification (tests + Checkstyle + PMD + Jacoco)
-mvn verify
-
-# Only mutation testing
-mvn verify -Pmutation-testing
+mvn verify -Pquality-gates  # Full: tests + Checkstyle + PMD + Jacoco + PIT
+mvn verify                  # Quick: tests + Checkstyle + PMD + Jacoco
 ```
 
-**Quality Checks Included:**
-- ✅ Unit & Integration Tests
-- ✅ Checkstyle (code style, 140 char line length)
-- ✅ PMD (static code analysis)
-- ✅ Jacoco (code coverage report)
-- ✅ PIT (mutation testing - only with `-Pquality-gates`)
-
-Reports generated in:
-- `target/site/jacoco/index.html` - Code coverage
-- `target/pit-reports/index.html` - Mutation testing
-- `target/checkstyle-result.xml` - Style violations
-- `target/pmd.xml` - Static analysis
+Reports: `target/site/jacoco/index.html`, `target/pit-reports/index.html`
 
 ## Development Notes
 - **Java 21 Features**: Records used for DTOs (CurrencyCreateRequest, ConversionResponse, TrendResponse)

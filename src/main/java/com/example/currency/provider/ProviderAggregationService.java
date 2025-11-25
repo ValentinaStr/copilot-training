@@ -1,17 +1,17 @@
 package com.example.currency.provider;
 
-import com.example.currency.domain.ExchangeRate;
-import com.example.currency.repository.ExchangeRateRepository;
-import com.example.currency.repository.CurrencyRepository;
 import com.example.currency.cache.RatesCacheService;
+import com.example.currency.domain.ExchangeRate;
+import com.example.currency.exception.RateNotFoundException;
+import com.example.currency.repository.CurrencyRepository;
+import com.example.currency.repository.ExchangeRateRepository;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class ProviderAggregationService {
@@ -19,8 +19,11 @@ public class ProviderAggregationService {
     private static final Logger log = LoggerFactory.getLogger(ProviderAggregationService.class);
 
     private final List<RateProvider> providers;
+
     private final CurrencyRepository currencyRepository;
+
     private final ExchangeRateRepository exchangeRateRepository;
+
     private final RatesCacheService cacheService;
 
     public ProviderAggregationService(List<RateProvider> providers,
@@ -35,10 +38,10 @@ public class ProviderAggregationService {
 
     @Transactional
     public void refreshAll() {
-        List<String> enabled = currencyRepository.findAll().stream()
-                .filter(c -> c.isEnabled())
-                .map(c -> c.getCode())
-                .collect(Collectors.toList());
+        List<String> enabled = currencyRepository.findAll().stream().
+                filter(c -> c.isEnabled()).
+                map(c -> c.getCode()).
+                collect(Collectors.toList());
         if (enabled.isEmpty()) {
             log.info("No enabled currencies to refresh");
             return;
@@ -48,7 +51,8 @@ public class ProviderAggregationService {
             try {
                 List<ExchangeRate> rates = provider.fetchRates(enabled);
                 collected.addAll(rates);
-            } catch (Exception e) {
+            }
+            catch (Exception e) {
                 log.warn("Provider {} failed: {}", provider.getName(), e.getMessage());
             }
         }
@@ -61,6 +65,10 @@ public class ProviderAggregationService {
     }
 
     public ExchangeRate getLatest(String base, String target) {
-        return cacheService.get(base, target);
+        ExchangeRate rate = cacheService.get(base, target);
+        if (rate == null) {
+            throw new RateNotFoundException(base, target);
+        }
+        return rate;
     }
 }

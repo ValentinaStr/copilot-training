@@ -4,7 +4,12 @@ import java.time.Duration;
 import java.util.Locale;
 
 public final class PeriodParser {
-    private PeriodParser() {}
+
+    private static final int DAYS_IN_MONTH = 30;
+
+    private static final int DAYS_IN_YEAR = 365;
+    
+    private PeriodParser() { }
 
     public static Duration parse(String raw) {
         if (raw == null || raw.isBlank()) {
@@ -31,14 +36,14 @@ public final class PeriodParser {
                 throw new IllegalArgumentException("Months must be >=1");
             }
             // approximate month as 30 days for trend window
-            return Duration.ofDays(m * 30);
+            return Duration.ofDays(m * DAYS_IN_MONTH);
         }
         if (upper.endsWith("Y")) {
             long y = Long.parseLong(upper.substring(0, upper.length() - 1));
             if (y < 1) {
                 throw new IllegalArgumentException("Years must be >=1");
             }
-            return Duration.ofDays(y * 365);
+            return Duration.ofDays(y * DAYS_IN_YEAR);
         }
         throw new IllegalArgumentException("Unsupported period format: " + raw);
     }

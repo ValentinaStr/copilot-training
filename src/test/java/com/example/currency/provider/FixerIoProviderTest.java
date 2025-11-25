@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -18,7 +19,7 @@ class FixerIoProviderTest {
 
     @BeforeEach
     void setUp() {
-        provider = new FixerIoProvider("https://api.fixer.io", "test-api-key");
+        provider = new FixerIoProvider(WebClient.builder(), "https://api.fixer.io", "test-api-key");
     }
 
     @Test
@@ -47,7 +48,7 @@ class FixerIoProviderTest {
 
     @Test
     void testProviderConfiguration() {
-        FixerIoProvider customProvider = new FixerIoProvider("https://custom.api.com", "custom-key");
+        FixerIoProvider customProvider = new FixerIoProvider(WebClient.builder(), "https://custom.api.com", "custom-key");
         assertThat(customProvider.getName()).isEqualTo("fixer-io");
     }
 

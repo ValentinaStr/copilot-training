@@ -8,4 +8,4 @@ public record TrendResponse(String base,
                             BigDecimal startRate,
                             BigDecimal endRate,
                             BigDecimal change,
-                            BigDecimal percentChange) {}
+                            BigDecimal percentChange) { }

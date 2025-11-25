@@ -6,4 +6,4 @@ public record ConversionResponse(String base,
                                  String target,
                                  BigDecimal amount,
                                  BigDecimal rate,
-                                 BigDecimal converted) {}
+                                 BigDecimal converted) { }

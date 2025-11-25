@@ -1,13 +1,12 @@
 package com.example.currency.service;
 
 import com.example.currency.domain.Currency;
+import com.example.currency.exception.CurrencyAlreadyExistsException;
 import com.example.currency.repository.CurrencyRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CurrencyService {
@@ -24,7 +23,7 @@ public class CurrencyService {
     }
 
     @Transactional
-    public Optional<Currency> addCurrency(String code) {
+    public Currency addCurrency(String code) {
         if (code == null || code.isBlank()) {
             throw new IllegalArgumentException("Currency code must not be blank");
         }
@@ -33,7 +32,7 @@ public class CurrencyService {
             throw new IllegalArgumentException("Currency code must be 3 letters");
         }
         if (currencyRepository.existsById(normalized)) {
-            return Optional.empty();
+            throw new CurrencyAlreadyExistsException(normalized);
         }
         Currency c = new Currency();
         c.setCode(normalized);
@@ -41,6 +40,6 @@ public class CurrencyService {
         c.setCreatedAt(Instant.now());
         c.setUpdatedAt(Instant.now());
         currencyRepository.save(c);
-        return Optional.of(c);
+        return c;
     }
 }

@@ -1,19 +1,20 @@
 package com.example.currency.cache;
 
 import com.example.currency.domain.ExchangeRate;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 @Service
 public class RatesCacheService {
 
     private static final Logger log = LoggerFactory.getLogger(RatesCacheService.class);
+
     private final RedisTemplate<String, ExchangeRate> redisTemplate;
+
     private final Map<String, ExchangeRate> inMemory = new ConcurrentHashMap<>();
 
     public RatesCacheService(RedisTemplate<String, ExchangeRate> redisTemplate) {
@@ -30,8 +31,9 @@ public class RatesCacheService {
             inMemory.put(key, candidate);
             try {
                 redisTemplate.opsForValue().set(key, candidate);
-            } catch (Exception e) {
-                log.debug("Redis set failed for {}: {}", key, e.getMessage());
+            }
+            catch (org.springframework.data.redis.RedisConnectionFailureException e) {
+                log.warn("Redis failed to update {}: {}", key, e.getMessage());
             }
         }
     }
@@ -48,7 +50,8 @@ public class RatesCacheService {
                 inMemory.put(key, redisVal); // warm local
                 return redisVal;
             }
-        } catch (Exception e) {
+        }
+        catch (org.springframework.data.redis.RedisConnectionFailureException e) {
             log.debug("Redis get failed for {}: {}", key, e.getMessage());
         }
         return null;
@@ -64,7 +67,11 @@ public class RatesCacheService {
         return a.getCollectedAt().isAfter(b.getCollectedAt());
     }
 
-    public int size() { return inMemory.size(); }
+    public int size() {
+        return inMemory.size();
+    }
 
-    private String buildKey(String base, String target) { return "rate:" + base + ":" + target; }
+    private String buildKey(String base, String target) {
+        return "rate:" + base + ":" + target;
+    }
 }

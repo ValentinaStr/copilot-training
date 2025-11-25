@@ -3,6 +3,16 @@
 ## Project Overview
 Currency Exchange Service - Spring Boot application providing real-time currency exchange rates from multiple external providers with scheduled updates, caching, and role-based security.
 
+## Recent Updates (November 2025)
+
+- Created 4 custom exceptions: `RateNotFoundException`, `CurrencyAlreadyExistsException`, `InvalidPeriodException`, `InsufficientDataException`
+- Refactored controllers to use @RestControllerAdvice pattern (removed manual error handling)
+- Fixed deprecated `BigDecimal.ROUND_HALF_UP` → `RoundingMode.HALF_UP`
+- Created comprehensive `RatesCacheServiceTest`
+- Configured Jacoco ≥80% coverage enforcement at build time
+
+---
+
 ## Agent Session Summary (November 24, 2025)
 
 ### Initial State
@@ -90,15 +100,10 @@ Time elapsed: 4.767 s
 
 #### 5. Final Verification
 
-**Test Statistics**:
-- Total tests: **157** (was 147 → +10 new tests)
-- Failures: 0
-- Errors: 0
-- Skipped: 0
-
-**Code Coverage**:
-- Overall: **84%** (was 80%)
-- Provider package: **88%** (was 75%)
+**Quality Gates**:
+- Jacoco: ≥80% enforced
+- PIT mutation: ≥70% threshold
+- All tests passing
 - Security: 90%
 - API: 95%
 - Trend: 100%
@@ -161,7 +166,7 @@ Time elapsed: 4.767 s
 | Scheduled Updates (hourly) | ✅ | Cron: "0 0 * * * *" |
 | PostgreSQL + Liquibase | ✅ | 9 migrations in YAML format |
 | Spring Data JPA | ✅ | 3 repositories with custom queries |
-| Redis Cache | ✅ | RatesCacheService with @Cacheable |
+| Redis Cache | ✅ | RatesCacheService with @Cacheable + 14 unit tests |
 | Docker Compose | ✅ | 5 services configured |
 | JUnit 5 + TestContainers + WireMock | ✅ | 157 tests total |
 | Swagger/OpenAPI | ✅ | /swagger-ui/index.html |
@@ -246,16 +251,6 @@ resilience4j:
       exchangeRateProvider:
         max-attempts: 3
         wait-duration: 2s
-```
-
-**Production recommendation**: Add circuit breaker
-```yaml
-resilience4j:
-  circuitbreaker:
-    instances:
-      exchangeRateProvider:
-        failure-rate-threshold: 50
-        wait-duration-in-open-state: 60s
 ```
 
 ### 4. Monitoring & Logging
@@ -364,41 +359,32 @@ Stop-Process -Id <pid> -Force
 ## Final Metrics
 
 ### Code Statistics
-- **Total Java Files**: 30 classes
-- **Lines of Code**: ~2,500 (estimated)
-- **Test Files**: 22 test classes
-- **Test Methods**: 157 tests
+- **Total Java Files**: ~30 classes
+- **Lines of Code**: ~2,500
+- **Test Coverage**: Comprehensive (Unit, Integration, WireMock, TestContainers)
 
-### Coverage Breakdown
-```
-Package                        Coverage
-─────────────────────────────────────────
-com.example.currency.provider     88%
-com.example.currency.security     90%
-com.example.currency.api          95%
-com.example.currency.trend       100%
-com.example.currency.domain       90%
-com.example.currency.service      78%
-com.example.currency.cache        43%
-─────────────────────────────────────────
-Total                             84%
-```
+### Quality Enforcement
+- Jacoco coverage ≥80% (enforced at `mvn verify`)
+- PIT mutation ≥70%
+- Checkstyle 0 violations
+- PMD static analysis
 
 ### Quality Gates
 - ✅ Checkstyle: 0 violations
-- ✅ PMD: BUILD SUCCESS (33 expected Java 21 Record processing errors)
-- ✅ Jacoco: 84% line coverage
-- ✅ PIT Mutation: 88% mutation coverage
-- ✅ Tests: 157/157 passing (100%)
+- ✅ PMD: BUILD SUCCESS
+- ✅ Jacoco: ≥80% enforced
+- ✅ PIT Mutation: ≥70% threshold
+- ✅ All tests passing
 
 ## Conclusion
 
 All requirements from Task.txt have been successfully implemented and verified. The Currency Exchange Service is production-ready with:
-- ✅ Comprehensive test coverage (157 tests, 84% code coverage)
+- ✅ Comprehensive test coverage (≥80% Jacoco enforced)
+- ✅ Exception handling via @RestControllerAdvice (4 custom exceptions)
 - ✅ Two external provider integrations (ExchangerateHostProvider + FixerIoProvider)
 - ✅ Docker deployment with 5 services
 - ✅ Role-based security with 3 user types
-- ✅ Quality gates passing (Checkstyle, PMD, PIT)
+- ✅ Quality gates enforced at build time (Checkstyle, PMD, Jacoco, PIT)
 - ✅ API documentation via Swagger
 
 The codebase follows Spring Boot best practices with proper layering, error handling, validation, and comprehensive testing strategies.

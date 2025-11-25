@@ -6,6 +6,7 @@ import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 
@@ -23,7 +24,7 @@ class MockAlphaProviderWireMockTest {
         wireMockServer.start();
         WireMock.configureFor("localhost", 8091);
         
-        provider = new MockAlphaProvider("http://localhost:8091");
+        provider = new MockAlphaProvider(WebClient.builder(), "http://localhost:8091");
     }
 
     @AfterEach

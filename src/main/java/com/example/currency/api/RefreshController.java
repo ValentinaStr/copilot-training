@@ -1,10 +1,10 @@
 package com.example.currency.api;
 
 import com.example.currency.provider.ProviderAggregationService;
-import org.springframework.http.ResponseEntity;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,9 +22,9 @@ public class RefreshController {
 
     @PostMapping
     @Operation(summary = "Trigger refresh", description = "Aggregates rates from all enabled providers asynchronously.",
-        responses = {
-            @ApiResponse(responseCode = "202", description = "Refresh accepted")
-        })
+            responses = {
+                @ApiResponse(responseCode = "202", description = "Refresh accepted")
+            })
     public ResponseEntity<Void> refresh() {
         aggregationService.refreshAll();
         return ResponseEntity.accepted().build();
