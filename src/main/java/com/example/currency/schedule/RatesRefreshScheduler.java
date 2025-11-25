@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 public class RatesRefreshScheduler {
 
     private static final Logger log = LoggerFactory.getLogger(RatesRefreshScheduler.class);
+
     private final ProviderAggregationService aggregationService;
 
     public RatesRefreshScheduler(ProviderAggregationService aggregationService) {

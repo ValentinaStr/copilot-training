@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -20,7 +21,7 @@ class ExchangerateHostProviderTest {
     @BeforeEach
     void setUp() {
         // Use a mock base URL to avoid actual HTTP calls in unit tests
-        provider = new ExchangerateHostProvider("http://mock-exchangerate-host:9999");
+        provider = new ExchangerateHostProvider(WebClient.builder(), "http://mock-exchangerate-host:9999");
     }
 
     @Test
@@ -88,7 +89,7 @@ class ExchangerateHostProviderTest {
 
     @Test
     void constructor_shouldUseDefaultBaseUrl_whenNotProvided() {
-        ExchangerateHostProvider defaultProvider = new ExchangerateHostProvider("https://api.exchangerate.host");
+        ExchangerateHostProvider defaultProvider = new ExchangerateHostProvider(WebClient.builder(), "https://api.exchangerate.host");
         
         assertThat(defaultProvider.getName()).isEqualTo("exchangerate-host");
     }

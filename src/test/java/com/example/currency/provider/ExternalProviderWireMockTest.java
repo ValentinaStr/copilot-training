@@ -7,6 +7,7 @@ import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 
@@ -32,7 +33,7 @@ class ExternalProviderWireMockTest {
 
         // Create provider pointing to WireMock server
         String baseUrl = "http://localhost:" + wireMockServer.port();
-        provider = new ExchangerateHostProvider(baseUrl);
+        provider = new ExchangerateHostProvider(WebClient.builder(), baseUrl);
     }
 
     @AfterEach

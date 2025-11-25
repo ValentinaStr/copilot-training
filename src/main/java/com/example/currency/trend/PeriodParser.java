@@ -4,10 +4,12 @@ import java.time.Duration;
 import java.util.Locale;
 
 public final class PeriodParser {
+
     private static final int DAYS_IN_MONTH = 30;
+
     private static final int DAYS_IN_YEAR = 365;
     
-    private PeriodParser() {}
+    private PeriodParser() { }
 
     public static Duration parse(String raw) {
         if (raw == null || raw.isBlank()) {

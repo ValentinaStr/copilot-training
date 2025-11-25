@@ -185,7 +185,7 @@ class RatesCacheServiceTest {
     void shouldHandleRedisSetFailureGracefully() {
         // Given
         ExchangeRate rate = createRate("USD", "EUR", "1.05", Instant.now());
-        doThrow(new RuntimeException("Redis connection failed"))
+        doThrow(new org.springframework.data.redis.RedisConnectionFailureException("Redis connection failed"))
                 .when(valueOperations).set(anyString(), any(ExchangeRate.class));
 
         // When - should not throw exception
@@ -201,7 +201,7 @@ class RatesCacheServiceTest {
     void shouldHandleRedisGetFailureGracefully() {
         // Given
         when(valueOperations.get("rate:USD:EUR"))
-                .thenThrow(new RuntimeException("Redis connection failed"));
+                .thenThrow(new org.springframework.data.redis.RedisConnectionFailureException("Redis connection failed"));
 
         // When - should not throw exception
         ExchangeRate result = assertDoesNotThrow(() -> cacheService.get("USD", "EUR"));

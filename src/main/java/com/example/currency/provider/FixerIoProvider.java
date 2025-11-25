@@ -2,13 +2,6 @@ package com.example.currency.provider;
 
 import com.example.currency.domain.ExchangeRate;
 import io.github.resilience4j.retry.annotation.Retry;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Component;
-import org.springframework.web.reactive.function.client.WebClient;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
@@ -16,6 +9,12 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClient;
 
 @Component
 @ConditionalOnProperty(prefix = "rates.external.fixer-io", name = "enabled", havingValue = "true")
@@ -24,17 +23,19 @@ public class FixerIoProvider implements RateProvider {
     private static final Logger log = LoggerFactory.getLogger(FixerIoProvider.class);
 
     private final WebClient webClient;
+
     private final String baseUrl;
+
     private final String apiKey;
 
-    public FixerIoProvider(
+    public FixerIoProvider(WebClient.Builder webClientBuilder,
             @Value("${rates.external.fixer-io.base-url:https://api.fixer.io}") String baseUrl,
             @Value("${rates.external.fixer-io.api-key:demo-key}") String apiKey) {
         this.baseUrl = baseUrl;
         this.apiKey = apiKey;
-        this.webClient = WebClient.builder()
-                .baseUrl(baseUrl)
-                .build();
+        this.webClient = webClientBuilder.
+                baseUrl(baseUrl).
+                build();
     }
 
     @Override
@@ -54,12 +55,7 @@ public class FixerIoProvider implements RateProvider {
         
         try {
             String url = "/latest?access_key=" + apiKey + "&base=" + base + "&symbols=" + symbols;
-            Map<?, ?> resp = webClient.get()
-                    .uri(url)
-                    .retrieve()
-                    .bodyToMono(Map.class)
-                    .timeout(Duration.ofSeconds(5))
-                    .block();
+            Map<?, ?> resp = webClient.get().uri(url).retrieve().bodyToMono(Map.class).timeout(Duration.ofSeconds(5)).block();
             
             if (resp == null) {
                 return list;
@@ -97,11 +93,13 @@ public class FixerIoProvider implements RateProvider {
                     rate.setCollectedAt(now);
                     rate.setIngestedAt(now);
                     list.add(rate);
-                } catch (Exception e) {
+                }
+                catch (NumberFormatException e) {
                     log.warn("Failed to parse rate for {}->{}: {}", base, target, e.getMessage());
                 }
             }
-        } catch (Exception e) {
+        }
+        catch (org.springframework.web.reactive.function.client.WebClientException e) {
             log.warn("Failed to fetch rates from {}: {}", getName(), e.getMessage());
         }
         

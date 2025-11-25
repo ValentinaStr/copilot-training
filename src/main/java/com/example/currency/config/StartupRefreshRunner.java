@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 public class StartupRefreshRunner implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(StartupRefreshRunner.class);
+
     private final ProviderAggregationService aggregationService;
 
     public StartupRefreshRunner(ProviderAggregationService aggregationService) {
@@ -22,7 +23,8 @@ public class StartupRefreshRunner implements CommandLineRunner {
         try {
             aggregationService.refreshAll();
             log.info("Startup refresh completed successfully");
-        } catch (Exception e) {
+        }
+        catch (RuntimeException e) {
             log.error("Failed to refresh rates on startup: {}", e.getMessage(), e);
         }
     }

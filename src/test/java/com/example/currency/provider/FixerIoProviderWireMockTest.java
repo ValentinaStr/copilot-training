@@ -6,6 +6,7 @@ import com.github.tomakehurst.wiremock.client.WireMock;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -24,7 +25,7 @@ class FixerIoProviderWireMockTest {
         wireMockServer.start();
         WireMock.configureFor("localhost", 8092);
         
-        provider = new FixerIoProvider("http://localhost:8092", "test-api-key");
+        provider = new FixerIoProvider(WebClient.builder(), "http://localhost:8092", "test-api-key");
     }
 
     @AfterEach
