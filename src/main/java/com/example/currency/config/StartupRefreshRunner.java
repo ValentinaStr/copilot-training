@@ -24,7 +24,7 @@ public class StartupRefreshRunner implements CommandLineRunner {
             aggregationService.refreshAll();
             log.info("Startup refresh completed successfully");
         }
-        catch (RuntimeException e) {
+        catch (Exception e) {
             log.error("Failed to refresh rates on startup: {}", e.getMessage(), e);
         }
     }

@@ -52,7 +52,7 @@ public class ProviderAggregationService {
                 List<ExchangeRate> rates = provider.fetchRates(enabled);
                 collected.addAll(rates);
             }
-            catch (RuntimeException e) {
+            catch (Exception e) {
                 log.warn("Provider {} failed: {}", provider.getName(), e.getMessage());
             }
         }

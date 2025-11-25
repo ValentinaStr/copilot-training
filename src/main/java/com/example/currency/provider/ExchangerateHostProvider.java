@@ -76,7 +76,7 @@ public class ExchangerateHostProvider implements RateProvider {
                 rate.setIngestedAt(now);
                 list.add(rate);
             }
-            catch (RuntimeException e) {
+            catch (Exception e) {
                 log.warn("Failed to fetch {}->{} from {}: {}", base, target, getName(), e.getMessage());
             }
         }

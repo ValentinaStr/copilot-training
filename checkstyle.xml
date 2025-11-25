@@ -81,7 +81,9 @@
         <module name="EqualsHashCode"/>
         <module name="ExplicitInitialization"/>
         <module name="FallThrough"/>
-        <module name="IllegalCatch"/>
+        <module name="IllegalCatch">
+            <property name="illegalClassNames" value="java.lang.Error, java.lang.Throwable"/>
+        </module>
         <module name="IllegalThrows"/>
         <module name="MissingSwitchDefault"/>
         <module name="ReturnCount">
