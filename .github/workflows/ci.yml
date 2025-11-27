@@ -51,9 +51,10 @@ jobs:
         run: mvn clean compile -B
 
       - name: Run tests
-        run: mvn test -B
+        run: mvn test -B -Dspring.profiles.active=test
         env:
           SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/currency_test
+          SPRING_DATASOURCE_DRIVER: org.postgresql.Driver
           SPRING_DATASOURCE_USERNAME: currency_user
           SPRING_DATASOURCE_PASSWORD: currency_pass
           SPRING_DATA_REDIS_HOST: localhost
@@ -66,9 +67,10 @@ jobs:
         run: mvn pmd:check -B
 
       - name: Verify code coverage
-        run: mvn verify -B
+        run: mvn verify -B -Dspring.profiles.active=test
         env:
           SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/currency_test
+          SPRING_DATASOURCE_DRIVER: org.postgresql.Driver
           SPRING_DATASOURCE_USERNAME: currency_user
           SPRING_DATASOURCE_PASSWORD: currency_pass
           SPRING_DATA_REDIS_HOST: localhost
