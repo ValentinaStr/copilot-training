@@ -1,26 +1,26 @@
 package com.example.currency.api;
+
+import com.example.currency.AbstractIntegrationTest;
+import com.example.currency.domain.Currency;
+import com.example.currency.repository.CurrencyRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.BeforeAll;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-
-import com.example.currency.repository.CurrencyRepository;
-import com.example.currency.domain.Currency;
-import org.junit.jupiter.api.BeforeEach;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Integration test using Testcontainers with real PostgreSQL database.
+ * Extends {@link AbstractIntegrationTest} to inherit PostgreSQL container setup.
+ */
 @AutoConfigureMockMvc
-@ActiveProfiles("test")
-class CurrencyControllerIntegrationTest {
+class CurrencyControllerIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     MockMvc mockMvc;
     @Autowired
