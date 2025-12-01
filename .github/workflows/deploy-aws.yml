@@ -1,0 +1,94 @@
+name: Deploy to AWS EC2
+
+on:
+  workflow_dispatch:  # Manual trigger only
+    inputs:
+      environment:
+        description: 'Deployment environment'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+
+jobs:
+  deploy:
+    name: Deploy to EC2
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+      
+      - name: Build application
+        run: |
+          ./mvnw clean package -DskipTests
+          ls -lh target/*.jar
+      
+      - name: Deploy to EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          # Setup SSH
+          mkdir -p ~/.ssh
+          echo "$EC2_SSH_KEY" > ~/.ssh/ec2-key.pem
+          chmod 600 ~/.ssh/ec2-key.pem
+          ssh-keyscan -H $EC2_HOST >> ~/.ssh/known_hosts
+          
+          # Copy JAR to EC2
+          scp -i ~/.ssh/ec2-key.pem target/currency-exchange-service-*.jar \
+            $EC2_USER@$EC2_HOST:/home/$EC2_USER/currency-exchange-service/
+          
+          # Restart application on EC2
+          ssh -i ~/.ssh/ec2-key.pem $EC2_USER@$EC2_HOST << 'EOF'
+            cd /home/ec2-user/currency-exchange-service
+            
+            # Stop existing application
+            pkill -f currency-exchange-service || true
+            
+            # Wait for shutdown
+            sleep 5
+            
+            # Start new version
+            nohup java -jar -Dspring.profiles.active=aws currency-exchange-service-*.jar > app.log 2>&1 &
+            
+            # Wait for startup
+            sleep 10
+            
+            # Check health
+            curl -f http://localhost:8080/actuator/health || exit 1
+            
+            echo "✅ Deployment successful!"
+          EOF
+      
+      - name: Verify deployment
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          # Wait for application to be ready
+          sleep 15
+          
+          # Check health endpoint
+          curl -f http://$EC2_HOST:8080/actuator/health
+          
+          echo "✅ Application is healthy!"
+      
+      - name: Notify deployment
+        if: always()
+        run: |
+          if [ ${{ job.status }} == 'success' ]; then
+            echo "✅ Deployment to ${{ github.event.inputs.environment }} completed successfully"
+          else
+            echo "❌ Deployment to ${{ github.event.inputs.environment }} failed"
+          fi

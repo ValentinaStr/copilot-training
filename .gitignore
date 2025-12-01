@@ -55,3 +55,4 @@ wiremock/mappings/
 
 # Node (future)
 node_modules/
+mcp-local-index.json

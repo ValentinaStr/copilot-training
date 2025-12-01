@@ -85,6 +85,26 @@ Get trend percentage change. **Auth**: PREMIUM_USER, ADMIN
 ?from=USD&to=EUR&period=12H
 ```
 
+## Deployment
+
+### AWS EC2 (Free Tier)
+
+Deploy on AWS t2.micro instance (free for 12 months):
+
+```bash
+# See detailed guide
+cat aws-deployment/README.md
+
+# Quick deploy with automated script
+./aws-deployment/ec2-setup.sh
+```
+
+**Requirements**: AWS account, EC2 t2.micro instance, Java 21, Docker
+
+**Automated deployment**: GitHub Actions workflow available (manual trigger)
+
+See [`aws-deployment/`](./aws-deployment/) for complete AWS deployment documentation.
+
 ## Project Structure
 ```
 src/main/java/com/example/currency/
