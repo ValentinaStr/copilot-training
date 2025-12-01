@@ -14,3 +14,6 @@ ec2_key_name = "currency-exchange-key"
 db_username = "currency_admin"
 db_password = "ChangeThisPassword123!"  # CHANGE THIS!
 db_name     = "currency"
+
+# S3 bucket name for application artifacts (must be globally unique)
+s3_bucket_name = "currency-exchange-artifacts-YOUR_AWS_ACCOUNT_ID"
