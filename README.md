@@ -162,3 +162,46 @@ Reports: `target/site/jacoco/index.html`, `target/pit-reports/index.html`
 
 ## License
 Internal/educational use.
+
+## GitHub MCP (optional)
+
+This repository includes example MCP server configurations for local developer tooling in `/.vscode/mcp-servers.json`.
+
+To run the GitHub MCP server (useful for AI assistants that consume project context):
+
+1. Create a Personal Access Token with minimal `repo` read permissions and set it in your environment:
+
+```powershell
+setx GITHUB_PERSONAL_ACCESS_TOKEN "ghp_..."
+# Restart your terminal after setx
+```
+
+2. Start the GitHub MCP helper (provided):
+
+```powershell
+./scripts/start-github-mcp.ps1
+```
+
+3. In VS Code, open the MCP extension settings and select the `github` server defined in `/.vscode/mcp-servers.json`.
+
+Security: Do not expose the MCP server publicly. The PAT should be kept private and not committed to the repository.
+
+### Context7 (local, lightweight)
+
+If you prefer a lightweight local MCP server that doesn't require a GitHub PAT, use **Context7**. It indexes your local repository and exposes context to MCP-aware VS Code extensions.
+
+Start it from the repo root:
+
+```powershell
+./scripts/start-context7-mcp.ps1
+```
+
+The server will index the current directory (project root) and make it available to the VS Code MCP extension under the `context7` entry defined in `/.vscode/mcp-servers.json`.
+
+To run headless (background) use PowerShell job or `Start-Process`:
+
+```powershell
+Start-Process -FilePath "npx" -ArgumentList "-y @context7/mcp-server" -NoNewWindow
+```
+
+

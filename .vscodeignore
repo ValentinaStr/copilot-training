@@ -1,0 +1,43 @@
+# VS Code Indexing Ignore Patterns
+
+# Build artifacts
+target/
+**/target/
+
+# Maven
+.mvn/
+mvnw
+mvnw.cmd
+
+# Logs
+*.log
+logs/
+*.dump
+*.dumpstream
+
+# Test reports
+**/surefire-reports/
+**/pit-reports/
+**/jacoco/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Docker
+.dockerignore
+
+# Git
+.git/
+.gitignore

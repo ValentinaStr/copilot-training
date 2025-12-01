@@ -28,6 +28,18 @@ public abstract class AbstractIntegrationTest {
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
+        String useExisting = System.getenv("USE_EXISTING_POSTGRES");
+        if ("true".equalsIgnoreCase(useExisting)) {
+            // If an external Postgres is already running (e.g. docker-compose), prefer it.
+            String url = System.getenv().getOrDefault("EXISTING_POSTGRES_URL", "jdbc:postgresql://localhost:5432/currency_test");
+            String user = System.getenv().getOrDefault("EXISTING_POSTGRES_USER", "currency_user");
+            String pass = System.getenv().getOrDefault("EXISTING_POSTGRES_PASSWORD", "currency_pass");
+            registry.add("spring.datasource.url", () -> url);
+            registry.add("spring.datasource.username", () -> user);
+            registry.add("spring.datasource.password", () -> pass);
+            registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
+            return;
+        }
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
