@@ -85,7 +85,7 @@ rates:
   external:
     exchangerate-host:
       enabled: true
-      base-url: https://api.exchangerate-host.com
+      base-url: https://api.exchangerate.host
     fixer-io:
       enabled: false
 
