@@ -1,122 +1,73 @@
 # AWS Deployment - Currency Exchange Service
 
-> **Educational Project** - Simplified deployment for learning purposes using AWS Free Tier
+> **Educational Project** - AWS Free Tier deployment using Terraform
 
-## Quick Start (5 Minutes)
+## Quick Start
 
 ```bash
-# 1. Setup infrastructure (automated)
-cd aws-deployment
-cp .env.example .env
-# Edit .env: set DB_PASSWORD
-pwsh setup-aws-infrastructure.ps1
-
-# 2. Deploy application (automated)
-bash deploy.sh
-
-# 3. Access application
-curl http://<EC2_IP>:8080/actuator/health
+cd aws-deployment/terraform
+terraform init
+terraform apply -auto-approve  # Creates all AWS resources (10-12 min)
+# Access: http://<EC2_IP>:8080/actuator/health
 ```
 
 ## Architecture
 
 ```
-Internet → EC2 t2.micro (Spring Boot) → RDS PostgreSQL
+Internet → EC2 t3.micro (Spring Boot) → RDS PostgreSQL 15
            ↓
          Local Redis (on EC2)
 ```
 
-**Free Tier Resources:**
-- EC2 t2.micro (1GB RAM) - 750h/month
-- RDS db.t3.micro PostgreSQL - 750h/month, 20GB storage
-- No ElastiCache (use local Redis to stay 100% free)
+**Free Tier Resources (100% free for 12 months):**
+- EC2 t3.micro - 750h/month
+- RDS db.t3.micro PostgreSQL 15 - 750h/month, 20GB storage
+- S3 bucket for JAR artifacts
+- Local Redis on EC2 (no ElastiCache cost)
 
 ## Prerequisites
 
-1. **AWS Account** - https://aws.amazon.com (Free Tier eligible)
-2. **AWS CLI** - Install and configure:
-   ```bash
-   aws configure
-   # Enter: Access Key, Secret Key, Region (us-east-1), Format (json)
-   ```
-3. **Local Tools** - Java 21, Maven, Git
+- AWS Account with Free Tier eligibility
+- AWS CLI configured (`aws configure`)
+- Terraform 1.5+
 
 ---
 
-## Deployment Methods
+## Terraform Deployment
 
-### Option 1: Terraform (Recommended for Learning IaC)
+### 1. Configure Variables
 
 ```bash
 cd aws-deployment/terraform
+cp terraform.tfvars.example terraform.tfvars
+# Edit terraform.tfvars: set db_password
+```
+
+### 2. Deploy Infrastructure
+
+```bash
 terraform init
 terraform plan
-terraform apply  # Creates all AWS resources
-
-# Then deploy app
-cd ..
-bash deploy.sh
-```
-
-### Option 2: PowerShell Script (Windows Quick Setup)
-
-```powershell
-cd aws-deployment
-cp .env.example .env
-# Edit .env: DB_PASSWORD, EC2_KEY_NAME
-pwsh setup-aws-infrastructure.ps1
-bash deploy.sh
-```
-
-### Option 3: GitHub Actions (Auto-Deploy on Push)
-
-See `.github/workflows/deploy-aws.yml` - push to `main` branch auto-deploys!
-
----
-
-## Quick Setup Guide
-
-### Step 1: Configure Environment
-
-```bash
-cd aws-deployment
-cp .env.example .env
-```
-
-**Edit `.env`** - only 3 required fields:
-```properties
-AWS_REGION=us-east-1
-EC2_KEY_NAME=my-key
-DB_PASSWORD=MySecurePass123!
-```
-
-### Step 2: Create AWS Infrastructure
-
-**Option A: Terraform (Recommended)**
-```bash
-cd terraform
-terraform init
 terraform apply -auto-approve
 ```
 
-**Option B: PowerShell Script**
-```powershell
-pwsh setup-aws-infrastructure.ps1
-```
+**Creates:**
+- VPC with 2 subnets (us-east-1a, us-east-1b)
+- EC2 t3.micro with automated app deployment
+- RDS PostgreSQL 15 (db.t3.micro, 20GB)
+- S3 bucket for JAR artifacts
+- Security Groups (app: 8080+22, db: 5432)
+- IAM roles for SSM Session Manager
+- SSH key auto-generated
 
-**Wait 5-7 minutes** - RDS takes time to provision.
+**Deployment time:** ~12 minutes (RDS takes 10 min)
 
-### Step 3: Deploy Application
-
-```bash
-bash deploy.sh
-```
-
-Auto-builds JAR, uploads to EC2, restarts service, runs health check.
-
-### Step 4: Test Application
+### 3. Access Application
 
 ```bash
+# Get EC2 IP from Terraform output
+terraform output ec2_public_ip
+
 # Health check
 curl http://<EC2_IP>:8080/actuator/health
 
@@ -125,24 +76,11 @@ http://<EC2_IP>:8080/swagger-ui/index.html
 # Login: admin / password
 ```
 
----
+### 4. Cleanup
 
-## Disabling Redis (100% Free Tier)
-
-ElastiCache Redis is **NOT** Free Tier eligible (~$15/month). Use local Redis instead:
-
-**Already configured in `ec2-user-data.sh`** - installs Redis 6 on EC2 automatically.
-
-**application-aws.yml** already points to:
-```yaml
-spring:
-  data:
-    redis:
-      host: localhost  # Uses local Redis on EC2
-      port: 6379
+```bash
+terraform destroy -auto-approve
 ```
-
-**No additional configuration needed!** Application will use in-memory cache + local Redis.
 
 ---
 
