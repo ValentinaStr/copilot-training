@@ -33,8 +33,7 @@ Spring Boot service (Java 21) providing up-to-date currency exchange rates from 
 
 ## Quick Start
 ```bash
-# Start all services (app, redis, 2 mock providers). PostgreSQL is optional locally;
-# integration tests use Testcontainers and do not require a local Postgres instance.
+# Start all services (app, postgres, redis, 2 mock providers)
 docker compose up -d --build
 
 # Access Swagger UI
@@ -45,18 +44,13 @@ http://localhost:8080/swagger-ui/index.html
 # premium / password (PREMIUM_USER role)
 # user / password (USER role)
 
-# Run unit tests (fast, H2 in-memory)
-mvn test -Dtest=SecurityConfigTest
+# Run all tests
+mvn test
 
-# Run a single integration test (requires Docker running locally for Testcontainers)
-mvn -Dtest=com.example.currency.api.CurrencyControllerIntegrationTest test
-
-# Run all tests and quality gates (default behavior used in CI)
-mvn verify
-
-# Quick quality checks
+# Run quality checks
 mvn checkstyle:check    # Checkstyle validation
 mvn pmd:check           # PMD static analysis
+mvn verify              # All checks + tests + Jacoco coverage
 ```
 
 ## API Endpoints
@@ -84,26 +78,6 @@ Get trend percentage change. **Auth**: PREMIUM_USER, ADMIN
 ```
 ?from=USD&to=EUR&period=12H
 ```
-
-## Deployment
-
-### AWS EC2 (Free Tier)
-
-Deploy on AWS t2.micro instance (free for 12 months):
-
-```bash
-# See detailed guide
-cat aws-deployment/README.md
-
-# Quick deploy with automated script
-./aws-deployment/ec2-setup.sh
-```
-
-**Requirements**: AWS account, EC2 t2.micro instance, Java 21, Docker
-
-**Automated deployment**: GitHub Actions workflow available (manual trigger)
-
-See [`aws-deployment/`](./aws-deployment/) for complete AWS deployment documentation.
 
 ## Project Structure
 ```
@@ -150,25 +124,10 @@ Detailed documentation in `/docs`:
 
 ## Quality Gates
 
-CI behavior (recommended):
-
-- On pull requests (fast feedback):
-	- `mvn verify` — runs tests, Checkstyle, PMD and Jacoco (no PIT mutation testing)
-
-- On `master` (full quality gates):
-	- `mvn verify -Pquality-gates` — runs the full pipeline including PIT mutation testing
-
 ```bash
-# PRs (fast):
-mvn verify
-
-# Master (full):
-mvn verify -Pquality-gates
+mvn verify -Pquality-gates  # Full: tests + Checkstyle + PMD + Jacoco + PIT
+mvn verify                  # Quick: tests + Checkstyle + PMD + Jacoco
 ```
-
-Notes:
-- Integration tests that use Testcontainers require Docker to be available on the machine running the tests (locally or in CI). Testcontainers will start a temporary PostgreSQL container, so the CI workflow no longer needs a separately defined PostgreSQL service.
-- Unit tests continue to use H2 in-memory for speed and isolation.
 
 Reports: `target/site/jacoco/index.html`, `target/pit-reports/index.html`
 
@@ -182,46 +141,3 @@ Reports: `target/site/jacoco/index.html`, `target/pit-reports/index.html`
 
 ## License
 Internal/educational use.
-
-## GitHub MCP (optional)
-
-This repository includes example MCP server configurations for local developer tooling in `/.vscode/mcp-servers.json`.
-
-To run the GitHub MCP server (useful for AI assistants that consume project context):
-
-1. Create a Personal Access Token with minimal `repo` read permissions and set it in your environment:
-
-```powershell
-setx GITHUB_PERSONAL_ACCESS_TOKEN "ghp_..."
-# Restart your terminal after setx
-```
-
-2. Start the GitHub MCP helper (provided):
-
-```powershell
-./scripts/start-github-mcp.ps1
-```
-
-3. In VS Code, open the MCP extension settings and select the `github` server defined in `/.vscode/mcp-servers.json`.
-
-Security: Do not expose the MCP server publicly. The PAT should be kept private and not committed to the repository.
-
-### Context7 (local, lightweight)
-
-If you prefer a lightweight local MCP server that doesn't require a GitHub PAT, use **Context7**. It indexes your local repository and exposes context to MCP-aware VS Code extensions.
-
-Start it from the repo root:
-
-```powershell
-./scripts/start-context7-mcp.ps1
-```
-
-The server will index the current directory (project root) and make it available to the VS Code MCP extension under the `context7` entry defined in `/.vscode/mcp-servers.json`.
-
-To run headless (background) use PowerShell job or `Start-Process`:
-
-```powershell
-Start-Process -FilePath "npx" -ArgumentList "-y @context7/mcp-server" -NoNewWindow
-```
-
-

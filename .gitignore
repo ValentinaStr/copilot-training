@@ -28,6 +28,10 @@ Thumbs.db
 # Logs
 *.log
 logs/
+gh_run_*.txt
+
+# Archive folder
+archive/
 
 # Spring Boot local config override
 application-local.yml

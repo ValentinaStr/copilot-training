@@ -1,0 +1,20 @@
+# Ignore environment configuration
+.env
+
+# Ignore SSH keys
+*.pem
+*.ppk
+
+# Ignore Terraform state (if used later)
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# Ignore CloudFormation outputs
+cloudformation-outputs.json
+
+# Ignore AWS CLI outputs
+aws-outputs.json
+
+# Ignore deployment logs
+deployment.log

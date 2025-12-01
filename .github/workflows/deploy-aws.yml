@@ -1,94 +1,93 @@
-name: Deploy to AWS EC2
+name: Deploy to AWS
 
 on:
-  workflow_dispatch:  # Manual trigger only
-    inputs:
-      environment:
-        description: 'Deployment environment'
-        required: true
-        default: 'production'
-        type: choice
-        options:
-          - production
-          - staging
+  push:
+    branches: [ main ]
+  workflow_dispatch:  # Allow manual trigger
 
 jobs:
   deploy:
-    name: Deploy to EC2
     runs-on: ubuntu-latest
-    environment: ${{ github.event.inputs.environment }}
     
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
       
-      - name: Set up JDK 21
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           java-version: '21'
-          distribution: 'temurin'
-          cache: maven
+          distribution: 'corretto'
+          cache: 'maven'
       
-      - name: Build application
-        run: |
-          ./mvnw clean package -DskipTests
-          ls -lh target/*.jar
+      - name: Build with Maven
+        run: mvn clean package -DskipTests
       
-      - name: Deploy to EC2
-        env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USER: ${{ secrets.EC2_USER }}
-          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+      - name: Setup SSH key
         run: |
-          # Setup SSH
           mkdir -p ~/.ssh
-          echo "$EC2_SSH_KEY" > ~/.ssh/ec2-key.pem
-          chmod 600 ~/.ssh/ec2-key.pem
-          ssh-keyscan -H $EC2_HOST >> ~/.ssh/known_hosts
-          
-          # Copy JAR to EC2
-          scp -i ~/.ssh/ec2-key.pem target/currency-exchange-service-*.jar \
-            $EC2_USER@$EC2_HOST:/home/$EC2_USER/currency-exchange-service/
-          
-          # Restart application on EC2
-          ssh -i ~/.ssh/ec2-key.pem $EC2_USER@$EC2_HOST << 'EOF'
-            cd /home/ec2-user/currency-exchange-service
-            
-            # Stop existing application
-            pkill -f currency-exchange-service || true
-            
-            # Wait for shutdown
-            sleep 5
-            
-            # Start new version
-            nohup java -jar -Dspring.profiles.active=aws currency-exchange-service-*.jar > app.log 2>&1 &
-            
-            # Wait for startup
-            sleep 10
-            
-            # Check health
-            curl -f http://localhost:8080/actuator/health || exit 1
-            
-            echo "✅ Deployment successful!"
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/deploy_key.pem
+          chmod 400 ~/.ssh/deploy_key.pem
+      
+      - name: Create application config
+        run: |
+          cat > application-aws.yml <<EOF
+          spring:
+            datasource:
+              url: jdbc:postgresql://${{ secrets.DB_HOST }}:5432/currency
+              username: currency_admin
+              password: ${{ secrets.DB_PASSWORD }}
+            data:
+              redis:
+                host: localhost
+                port: 6379
           EOF
       
-      - name: Verify deployment
-        env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
+      - name: Upload JAR to EC2
         run: |
-          # Wait for application to be ready
-          sleep 15
-          
-          # Check health endpoint
-          curl -f http://$EC2_HOST:8080/actuator/health
-          
-          echo "✅ Application is healthy!"
+          scp -i ~/.ssh/deploy_key.pem \
+              -o StrictHostKeyChecking=no \
+              target/currency-exchange-service-*.jar \
+              ec2-user@${{ secrets.EC2_PUBLIC_IP }}:/tmp/app.jar
       
-      - name: Notify deployment
-        if: always()
+      - name: Upload config to EC2
         run: |
-          if [ ${{ job.status }} == 'success' ]; then
-            echo "✅ Deployment to ${{ github.event.inputs.environment }} completed successfully"
-          else
-            echo "❌ Deployment to ${{ github.event.inputs.environment }} failed"
-          fi
+          scp -i ~/.ssh/deploy_key.pem \
+              -o StrictHostKeyChecking=no \
+              application-aws.yml \
+              ec2-user@${{ secrets.EC2_PUBLIC_IP }}:/tmp/application-aws.yml
+      
+      - name: Deploy on EC2
+        run: |
+          ssh -i ~/.ssh/deploy_key.pem \
+              -o StrictHostKeyChecking=no \
+              ec2-user@${{ secrets.EC2_PUBLIC_IP }} << 'EOF'
+            sudo mv /tmp/app.jar /opt/currency-exchange/app.jar
+            sudo mv /tmp/application-aws.yml /opt/currency-exchange/application-aws.yml
+            sudo chown currency-app:currency-app /opt/currency-exchange/app.jar 2>/dev/null || sudo chown ec2-user:ec2-user /opt/currency-exchange/app.jar
+            sudo chown currency-app:currency-app /opt/currency-exchange/application-aws.yml 2>/dev/null || sudo chown ec2-user:ec2-user /opt/currency-exchange/application-aws.yml
+            sudo systemctl restart currency-exchange
+            sleep 5
+          EOF
+      
+      - name: Health check
+        run: |
+          for i in {1..12}; do
+            echo "Health check attempt $i/12..."
+            HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://${{ secrets.EC2_PUBLIC_IP }}:8080/actuator/health || echo "000")
+            if [ "$HTTP_STATUS" == "200" ]; then
+              echo "✓ Application is healthy!"
+              exit 0
+            fi
+            echo "Status: $HTTP_STATUS, retrying in 5s..."
+            sleep 5
+          done
+          echo "✗ Health check failed"
+          exit 1
+      
+      - name: Deployment summary
+        if: success()
+        run: |
+          echo "🎉 Deployment successful!"
+          echo "Application URL: http://${{ secrets.EC2_PUBLIC_IP }}:8080/swagger-ui/index.html"
+          echo "Health Check: http://${{ secrets.EC2_PUBLIC_IP }}:8080/actuator/health"

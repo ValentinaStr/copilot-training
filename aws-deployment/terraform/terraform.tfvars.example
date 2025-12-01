@@ -1,0 +1,16 @@
+# Terraform variable values
+# Copy to terraform.tfvars and fill in your values
+
+# AWS region (Free Tier eligible: us-east-1, us-west-2, eu-west-1)
+aws_region = "us-east-1"
+
+# Project name (used for resource naming)
+project_name = "currency-exchange"
+
+# EC2 key pair name (must exist in AWS or be created first)
+ec2_key_name = "currency-exchange-key"
+
+# RDS database configuration
+db_username = "currency_admin"
+db_password = "ChangeThisPassword123!"  # CHANGE THIS!
+db_name     = "currency"

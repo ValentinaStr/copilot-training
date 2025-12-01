@@ -12,6 +12,20 @@ jobs:
     runs-on: ubuntu-latest
 
     services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: currency_test
+          POSTGRES_USER: currency_user
+          POSTGRES_PASSWORD: currency_pass
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
       redis:
         image: redis:7-alpine
         options: >-
@@ -33,16 +47,30 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Run quality checks
-        run: |
-          if [ "${{ github.ref }}" == "refs/heads/master" ]; then
-            echo "Running full quality gates with PIT mutation testing on master branch"
-            mvn verify -B -Pquality-gates
-          else
-            echo "Running standard quality checks on feature branch"
-            mvn verify -B
-          fi
+      - name: Build with Maven
+        run: mvn clean compile -B
+
+      - name: Run tests
+        run: mvn test -B
         env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/currency_test
+          SPRING_DATASOURCE_USERNAME: currency_user
+          SPRING_DATASOURCE_PASSWORD: currency_pass
+          SPRING_DATA_REDIS_HOST: localhost
+          SPRING_DATA_REDIS_PORT: 6379
+
+      - name: Checkstyle validation
+        run: mvn checkstyle:check -B
+
+      - name: PMD validation
+        run: mvn pmd:check -B
+
+      - name: Verify code coverage
+        run: mvn verify -B
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/currency_test
+          SPRING_DATASOURCE_USERNAME: currency_user
+          SPRING_DATASOURCE_PASSWORD: currency_pass
           SPRING_DATA_REDIS_HOST: localhost
           SPRING_DATA_REDIS_PORT: 6379
 

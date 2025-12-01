@@ -1,6 +1,6 @@
 # Currency Exchange Service - Task Breakdown
 
-## Status: ✅ COMPLETED
+## Status: ✅ COMPLETED + AWS DEPLOYMENT READY
 
 ### 1. Core Application Setup ✅
 - [x] Create Spring Boot 3.2.0 application with Java 21
@@ -97,6 +97,18 @@
 - [x] Java 21 Records (CurrencyCreateRequest, ConversionResponse, TrendResponse)
 - [x] Immutable configuration with @ConfigurationProperties (cache configuration)
 
+### 13. AWS Deployment ✅ NEW
+- [x] AWS Free Tier deployment configuration (EC2 t2.micro + RDS db.t3.micro)
+- [x] Terraform infrastructure as code (automated VPC, EC2, RDS, Security Groups)
+- [x] PowerShell setup script for Windows users
+- [x] Bash deployment script (build, upload, restart, health check)
+- [x] GitHub Actions CI/CD workflow (auto-deploy on push to main)
+- [x] EC2 user-data script (Java 21, Redis, systemd service, CloudWatch)
+- [x] application-aws.yml profile (optimized for t2.micro, local Redis)
+- [x] Comprehensive deployment documentation (simplified for educational project)
+- [x] .env configuration with Free Tier defaults
+- [x] 100% Free Tier eligible (no ElastiCache, uses local Redis)
+
 ## Technology Stack
 - **Framework**: Spring Boot 3.2.0
 - **Language**: Java 21
@@ -111,6 +123,8 @@
 - **Containerization**: Docker, Docker Compose
 
 ## Run Instructions
+
+### Local Development (Docker Compose)
 ```bash
 # Start all services
 docker compose up -d --build
@@ -127,10 +141,36 @@ http://localhost:8080/swagger-ui/index.html
 mvn test
 
 # Run quality checks
-mvn checkstyle:check
-mvn pmd:check
-mvn verify  # All checks including tests
+mvn verify  # Tests + Checkstyle + PMD + Jacoco
+mvn verify -Pquality-gates  # All checks + PIT mutation testing
 ```
+
+### AWS Deployment (Free Tier)
+```bash
+# Option 1: Terraform (recommended for learning IaC)
+cd aws-deployment/terraform
+cp terraform.tfvars.example terraform.tfvars
+# Edit: ec2_key_name, db_password
+terraform init
+terraform apply -auto-approve
+cd ..
+bash deploy.sh
+
+# Option 2: PowerShell script
+cd aws-deployment
+cp .env.example .env
+# Edit: EC2_KEY_NAME, DB_PASSWORD
+pwsh setup-aws-infrastructure.ps1
+bash deploy.sh
+
+# Option 3: GitHub Actions (auto-deploy on push to main)
+# Setup secrets in GitHub, push to main → automatic deployment
+
+# Access application
+http://<EC2_IP>:8080/swagger-ui/index.html
+```
+
+See `aws-deployment/README.md` for detailed AWS deployment guide.
 
 ## Quality Metrics
 - **Jacoco Coverage**: ≥80% enforced

@@ -1,280 +1,224 @@
-# AWS EC2 Deployment Guide (Free Tier)
+# AWS Deployment - Currency Exchange Service
 
-Deploy Currency Exchange Service on AWS EC2 t2.micro (Free Tier - 750 hours/month).
+> **Educational Project** - Simplified deployment for learning purposes using AWS Free Tier
+
+## Quick Start (5 Minutes)
+
+```bash
+# 1. Setup infrastructure (automated)
+cd aws-deployment
+cp .env.example .env
+# Edit .env: set DB_PASSWORD
+pwsh setup-aws-infrastructure.ps1
+
+# 2. Deploy application (automated)
+bash deploy.sh
+
+# 3. Access application
+curl http://<EC2_IP>:8080/actuator/health
+```
+
+## Architecture
+
+```
+Internet → EC2 t2.micro (Spring Boot) → RDS PostgreSQL
+           ↓
+         Local Redis (on EC2)
+```
+
+**Free Tier Resources:**
+- EC2 t2.micro (1GB RAM) - 750h/month
+- RDS db.t3.micro PostgreSQL - 750h/month, 20GB storage
+- No ElastiCache (use local Redis to stay 100% free)
 
 ## Prerequisites
 
-- AWS Account with Free Tier eligibility
-- AWS CLI configured (optional)
-- SSH key pair created in AWS EC2
+1. **AWS Account** - https://aws.amazon.com (Free Tier eligible)
+2. **AWS CLI** - Install and configure:
+   ```bash
+   aws configure
+   # Enter: Access Key, Secret Key, Region (us-east-1), Format (json)
+   ```
+3. **Local Tools** - Java 21, Maven, Git
 
-## Quick Start
+---
 
-### 1. Launch EC2 Instance
+## Deployment Methods
 
-**AWS Console:**
-1. Go to EC2 → Launch Instance
-2. Select **Amazon Linux 2023** or **Ubuntu 22.04 LTS**
-3. Instance type: **t2.micro** (Free Tier eligible)
-4. Key pair: Select or create new
-5. Network settings:
-   - Allow SSH (port 22) from your IP
-   - Allow HTTP (port 8080) from 0.0.0.0/0
-6. Storage: 8 GB gp3 (Free Tier: 30 GB)
-7. Launch instance
-
-**Security Group Rules:**
-```
-Type        Protocol    Port    Source
-SSH         TCP         22      Your IP (e.g., 1.2.3.4/32)
-Custom TCP  TCP         8080    0.0.0.0/0
-```
-
-### 2. Connect to EC2
+### Option 1: Terraform (Recommended for Learning IaC)
 
 ```bash
-# Download your key pair (mykey.pem)
-chmod 400 mykey.pem
+cd aws-deployment/terraform
+terraform init
+terraform plan
+terraform apply  # Creates all AWS resources
 
-# Connect to instance
-ssh -i mykey.pem ec2-user@<EC2-PUBLIC-IP>
-
-# For Ubuntu:
-ssh -i mykey.pem ubuntu@<EC2-PUBLIC-IP>
+# Then deploy app
+cd ..
+bash deploy.sh
 ```
 
-### 3. Run Setup Script
+### Option 2: PowerShell Script (Windows Quick Setup)
+
+```powershell
+cd aws-deployment
+cp .env.example .env
+# Edit .env: DB_PASSWORD, EC2_KEY_NAME
+pwsh setup-aws-infrastructure.ps1
+bash deploy.sh
+```
+
+### Option 3: GitHub Actions (Auto-Deploy on Push)
+
+See `.github/workflows/deploy-aws.yml` - push to `main` branch auto-deploys!
+
+---
+
+## Quick Setup Guide
+
+### Step 1: Configure Environment
 
 ```bash
-# Download setup script
-curl -O https://raw.githubusercontent.com/ValiantsinaStr/currency-exchange-service/main/aws-deployment/ec2-setup.sh
-
-# Make executable
-chmod +x ec2-setup.sh
-
-# Run setup
-./ec2-setup.sh
+cd aws-deployment
+cp .env.example .env
 ```
 
-**What the script does:**
-1. Updates system packages
-2. Installs Docker + Docker Compose
-3. Installs Java 21
-4. Installs Git
-5. Clones repository
-6. Starts PostgreSQL and Redis containers
-7. Builds and starts the application
-
-### 4. Access Application
-
-**Swagger UI:**
-```
-http://<EC2-PUBLIC-IP>:8080/swagger-ui/index.html
+**Edit `.env`** - only 3 required fields:
+```properties
+AWS_REGION=us-east-1
+EC2_KEY_NAME=my-key
+DB_PASSWORD=MySecurePass123!
 ```
 
-**Health Check:**
+### Step 2: Create AWS Infrastructure
+
+**Option A: Terraform (Recommended)**
+```bash
+cd terraform
+terraform init
+terraform apply -auto-approve
 ```
-http://<EC2-PUBLIC-IP>:8080/actuator/health
+
+**Option B: PowerShell Script**
+```powershell
+pwsh setup-aws-infrastructure.ps1
 ```
 
-**Default Credentials:**
-- `admin` / `password` (ADMIN role)
-- `premium` / `password` (PREMIUM_USER role)
-- `user` / `password` (USER role)
+**Wait 5-7 minutes** - RDS takes time to provision.
 
-## Manual Deployment
-
-If you prefer manual setup:
-
-### 1. Install Dependencies
+### Step 3: Deploy Application
 
 ```bash
-# Amazon Linux 2023
-sudo yum update -y
-sudo yum install -y docker git java-21-amazon-corretto
-sudo systemctl start docker
-sudo systemctl enable docker
-sudo usermod -a -G docker ec2-user
-
-# Install Docker Compose
-sudo curl -L "https://github.com/docker/compose/releases/download/v2.23.0/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-sudo chmod +x /usr/local/bin/docker-compose
-
-# Log out and back in for docker group
-exit
+bash deploy.sh
 ```
 
-### 2. Clone and Build
+Auto-builds JAR, uploads to EC2, restarts service, runs health check.
+
+### Step 4: Test Application
 
 ```bash
-git clone https://github.com/ValiantsinaStr/currency-exchange-service.git
-cd currency-exchange-service
+# Health check
+curl http://<EC2_IP>:8080/actuator/health
 
-# Build application
-./mvnw clean package -DskipTests
+# Swagger UI
+http://<EC2_IP>:8080/swagger-ui/index.html
+# Login: admin / password
 ```
 
-### 3. Start Infrastructure
+---
+
+## Disabling Redis (100% Free Tier)
+
+ElastiCache Redis is **NOT** Free Tier eligible (~$15/month). Use local Redis instead:
+
+**Already configured in `ec2-user-data.sh`** - installs Redis 6 on EC2 automatically.
+
+**application-aws.yml** already points to:
+```yaml
+spring:
+  data:
+    redis:
+      host: localhost  # Uses local Redis on EC2
+      port: 6379
+```
+
+**No additional configuration needed!** Application will use in-memory cache + local Redis.
+
+---
+
+## Managing Your Deployment
+
+### View Logs
 
 ```bash
-# Start PostgreSQL and Redis
-docker-compose -f docker-compose-aws.yml up -d
-
-# Check containers
-docker ps
+ssh -i ~/.ssh/<key>.pem ec2-user@<EC2_IP>
+sudo journalctl -u currency-exchange -f
 ```
 
-### 4. Run Application
+### Restart Service
 
 ```bash
-# Run with AWS profile
-java -jar -Dspring.profiles.active=aws target/currency-exchange-service-*.jar
-
-# Or run in background
-nohup java -jar -Dspring.profiles.active=aws target/currency-exchange-service-*.jar > app.log 2>&1 &
+ssh -i ~/.ssh/<key>.pem ec2-user@<EC2_IP>
+sudo systemctl restart currency-exchange
 ```
 
-## Monitoring
+### Cleanup (Delete Everything)
 
-### Check Application Status
-
+**Terraform:**
 ```bash
-# View logs
-tail -f app.log
-
-# Check if running
-ps aux | grep java
-
-# Health endpoint
-curl http://localhost:8080/actuator/health
+cd aws-deployment/terraform
+terraform destroy -auto-approve
 ```
 
-### Check Docker Containers
+**PowerShell Script:**
+```powershell
+# Terminate EC2
+aws ec2 terminate-instances --instance-ids <ID>
 
-```bash
-# List containers
-docker ps
+# Delete RDS
+aws rds delete-db-instance --db-instance-identifier currency-db --skip-final-snapshot
 
-# PostgreSQL logs
-docker logs currency-postgres
-
-# Redis logs
-docker logs currency-redis
+# Clean up VPC, security groups, subnets automatically via AWS Console
 ```
 
-## Resource Management (t2.micro: 1 vCPU, 1GB RAM)
+**Cost after Free Tier:** ~$25/month (EC2 + RDS)
 
-**Memory allocation:**
-- PostgreSQL: 256 MB
-- Redis: 128 MB
-- Application: ~400 MB
-- System: ~200 MB
-- **Total**: ~984 MB (fits in 1 GB)
-
-**Configuration optimizations** (in `application-aws.yml`):
-- Tomcat threads: 50 (vs 200 default)
-- HikariCP pool: 5 connections (vs 10 default)
-- Redis pool: 5 active (vs 8 default)
+---
 
 ## Troubleshooting
 
-### Out of Memory Errors
+| Problem | Solution |
+|---------|----------|
+| App won't start | `ssh ec2-user@<IP>` → `sudo journalctl -u currency-exchange -n 100` |
+| Can't connect to RDS | Check security group allows port 5432 from EC2 |
+| Out of memory | Already optimized for t2.micro (-Xmx768m) |
+| Health check fails | Wait 2-3 min for EC2 user-data to complete, check logs |
 
-```bash
-# Check memory usage
-free -h
+---
 
-# Reduce JVM heap
-java -Xmx512m -jar target/currency-exchange-service-*.jar
-```
+## GitHub Actions Auto-Deploy
 
-### Port 8080 Already in Use
+See `.github/workflows/deploy-aws.yml` - automatically deploys on push to `main` branch.
 
-```bash
-# Find process
-sudo lsof -i :8080
+**Setup:**
+1. Create GitHub Secrets (Settings → Secrets → Actions):
+   - `AWS_ACCESS_KEY_ID`
+   - `AWS_SECRET_ACCESS_KEY`
+   - `EC2_PUBLIC_IP`
+   - `EC2_SSH_KEY` (private key content)
+   - `DB_HOST`
+   - `DB_PASSWORD`
 
-# Kill process
-kill -9 <PID>
-```
+2. Push to `main` → GitHub Actions builds JAR, SSHs to EC2, restarts service
 
-### Docker Permission Denied
+**Simple workflow for educational projects** - no production-grade features like blue/green deployment.
 
-```bash
-# Add user to docker group
-sudo usermod -a -G docker $USER
+---
 
-# Log out and back in
-exit
-```
+## Learning Resources
 
-### Application Not Starting
+- [AWS Free Tier](https://aws.amazon.com/free/)
+- [Terraform Tutorial](https://learn.hashicorp.com/terraform)
+- [GitHub Actions Docs](https://docs.github.com/en/actions)
+- [Spring Boot Deployment](https://spring.io/guides/gs/spring-boot/)
 
-```bash
-# Check logs
-tail -100 app.log
-
-# Check Java version
-java -version  # Should be 21
-
-# Check Docker containers
-docker ps -a
-```
-
-## Stopping Application
-
-```bash
-# Find Java process
-ps aux | grep java
-
-# Stop application
-kill <PID>
-
-# Stop Docker containers
-docker-compose -f docker-compose-aws.yml down
-```
-
-## Cost Optimization
-
-**Free Tier Limits (12 months):**
-- EC2 t2.micro: 750 hours/month (1 instance 24/7)
-- EBS: 30 GB (we use 8 GB)
-- Data transfer: 15 GB out/month
-
-**Tips to stay free:**
-1. Use only 1 t2.micro instance
-2. Stop instance when not needed
-3. Monitor data transfer usage
-4. Delete unused EBS volumes
-
-**Estimated costs after Free Tier:**
-- t2.micro: ~$8.50/month
-- EBS 8 GB: ~$0.80/month
-- **Total**: ~$9.30/month
-
-## Upgrading to Production
-
-For production workload, consider:
-1. **Elastic Load Balancer** - High availability
-2. **RDS PostgreSQL** - Managed database (t3.micro ~$13/month)
-3. **ElastiCache Redis** - Managed cache (~$13/month)
-4. **Auto Scaling** - Handle traffic spikes
-5. **CloudWatch** - Monitoring and alerts
-
-## Security Recommendations
-
-1. **Restrict SSH access** to your IP only
-2. **Use IAM roles** instead of access keys
-3. **Enable CloudWatch logs** for monitoring
-4. **Regular security updates**:
-   ```bash
-   sudo yum update -y
-   ```
-5. **Use HTTPS** with Let's Encrypt certificate
-6. **Change default passwords** in database
-
-## Support
-
-- GitHub Issues: https://github.com/ValiantsinaStr/currency-exchange-service/issues
-- Documentation: See `/docs` folder
-- Swagger API: http://your-ec2-ip:8080/swagger-ui/index.html
