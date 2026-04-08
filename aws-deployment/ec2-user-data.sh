@@ -44,7 +44,7 @@ chown -R currency-app:currency-app /var/log/currency-exchange
 
 # Download application JAR from S3
 echo "Downloading application JAR from S3..."
-aws s3 cp s3://${s3_bucket_name}/app/currency-exchange-service.jar /opt/currency-exchange/app.jar || { echo "ERROR: JAR download failed"; exit 1; }
+aws s3 cp s3://${S3_BUCKET_NAME}/app/currency-exchange-service.jar /opt/currency-exchange/app.jar || { echo "ERROR: JAR download failed"; exit 1; }
 chown currency-app:currency-app /opt/currency-exchange/app.jar
 chmod 644 /opt/currency-exchange/app.jar
 ls -lh /opt/currency-exchange/app.jar
@@ -57,7 +57,7 @@ spring:
   profiles:
     active: aws
   datasource:
-    url: jdbc:postgresql://${db_endpoint}:5432/currency
+    url: jdbc:postgresql://${DB_HOST}:5432/currency
     username: currency_admin
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
@@ -85,7 +85,7 @@ rates:
   external:
     exchangerate-host:
       enabled: true
-      base-url: https://api.exchangerate.host
+      base-url: https://api.exchangerate-host.com
     fixer-io:
       enabled: false
 

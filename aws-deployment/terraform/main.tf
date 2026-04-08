@@ -59,11 +59,6 @@ variable "db_name" {
   default     = "currency"
 }
 
-variable "s3_bucket_name" {
-  description = "S3 bucket name for application artifacts"
-  type        = string
-}
-
 # VPC
 resource "aws_vpc" "main" {
   cidr_block           = "10.0.0.0/16"
@@ -275,10 +270,7 @@ resource "aws_instance" "app" {
   vpc_security_group_ids = [aws_security_group.app.id]
   subnet_id              = aws_subnet.public_1.id
   iam_instance_profile   = aws_iam_instance_profile.ec2_profile.name
-  user_data              = templatefile("${path.module}/../ec2-user-data.sh", {
-    s3_bucket_name = var.s3_bucket_name
-    db_endpoint    = aws_db_instance.postgres.address
-  })
+  user_data              = file("${path.module}/../ec2-user-data.sh")
 
   tags = {
     Name = "${var.project_name}-app"

@@ -60,3 +60,13 @@ wiremock/mappings/
 # Node (future)
 node_modules/
 mcp-local-index.json
+
+# Terraform
+*.tfvars
+!*.tfvars.example
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.backup
+*.pem
+*.key
